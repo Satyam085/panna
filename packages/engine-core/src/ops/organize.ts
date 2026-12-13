@@ -3,6 +3,20 @@ import { degrees, PDFDocument } from 'pdf-lib';
 import { output } from '../io.ts';
 import { load, norm, type OutlineItem, type Progress, placer, readOutline, save, writeOutline } from './util.ts';
 
+/** Swap pages for full-page pictures of them (as displayed, so rotation is baked in). */
+export async function replaceWithImages(id: string, shots: { page: number; jpg: Uint8Array }[]) {
+  const doc = await load(id);
+  for (const s of shots) {
+    const old = doc.getPage(s.page);
+    const pl = placer(old);
+    const img = await doc.embedJpg(s.jpg);
+    const page = doc.insertPage(s.page, [pl.width, pl.height]);
+    page.drawImage(img, { x: 0, y: 0, width: pl.width, height: pl.height });
+    doc.removePage(s.page + 1);
+  }
+  return output(await save(doc), doc.getPageCount());
+}
+
 export interface MergeInput {
   id: string;
   /** page ranges like "1-3,5"; empty = all */

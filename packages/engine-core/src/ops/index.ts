@@ -6,7 +6,7 @@ import { extractImages, imagesToPdf, pdfToImages, zipFiles } from './convert.ts'
 import { addTextLayers, bates, fillForm, getFields, getMeta, pageNumbers, setMeta, stamp, watermark } from './edit.ts';
 import { inkCoverage, inspect, writeText } from './inspect.ts';
 import { booklet, nup } from './layout.ts';
-import { assemble, crop, merge, rotate, split } from './organize.ts';
+import { assemble, crop, merge, replaceWithImages, rotate, split } from './organize.ts';
 import { compress, protect, repair, unlock } from './secure.ts';
 import { load, type OutlineItem, readOutline, save, writeOutline } from './util.ts';
 
@@ -15,6 +15,7 @@ export const ops = {
   split,
   assemble,
   rotate,
+  replaceWithImages,
   crop,
   imagesToPdf,
   pdfToImages,

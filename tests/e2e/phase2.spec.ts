@@ -194,3 +194,18 @@ test('phase 2 acceptance: redacted text is gone for poppler too', async ({ page 
   expect(text.trim()).toBe('');
   expect(spawnSync('pdftotext', ['-f', '2', '-l', '2', path, '-'], { encoding: 'utf8' }).stdout).toContain('panna corpus page 2');
 });
+
+test.describe('redact without the agpl pack', () => {
+  test.use({ serviceWorkers: 'block' }); // so page.route sees the pack download
+  test('falls back to flattening the redacted pages, and says so', async ({ page }) => {
+    await page.route(/\/engines\/agpl\//, (r) => r.abort());
+    await openTool(page, 'redact', ['simple.pdf']);
+    await page.getByRole('button', { name: 'whole page' }).click();
+    await processAndWait(page);
+    await expect(page.getByText('redacted pages were flattened to pictures')).toBeVisible();
+    const text = await pdfText((await downloadResult(page)).bytes);
+    expect(text).toHaveLength(3);
+    expect(text[0]?.trim()).toBe('');
+    expect(text[1]).toContain('panna corpus page 2');
+  });
+});

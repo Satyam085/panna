@@ -1,6 +1,7 @@
 import type { RedactArea } from '@panna/engine-agpl';
-import { makeRef } from '@panna/tool-sdk';
+import { makeRef, type WrittenFile } from '@panna/tool-sdk';
 import { type CSSProperties, useRef, useState } from 'react';
+import { toast } from '../components/Toast.tsx';
 import { Icon, TextButton, Toggle } from '../components/ui.tsx';
 import { defineTool, outName, PagePreview, PageStepper, PDF } from './kit.tsx';
 
@@ -113,8 +114,21 @@ export default defineTool<Opts>('redact', {
   },
   async run([f], o, ctx) {
     if (!f) return [];
-    const agpl = await ctx.engines.get('agpl');
-    const out = await agpl.redact(f.id, o.items, { images: o.images }, ctx.progress);
+    let out: WrittenFile;
+    try {
+      const agpl = await ctx.engines.get('agpl');
+      out = await agpl.redact(f.id, o.items, { images: o.images }, ctx.progress);
+    } catch (e) {
+      // the engine can't run here (pack not downloaded and no network, or it failed): flatten instead
+      if (ctx.signal.aborted || /password/.test(String(e))) throw e;
+      const core = await ctx.engines.get('core');
+      out = await core.flattenRedact(f.id, o.items, ctx.progress);
+      toast.show({
+        kind: 'warning',
+        title: 'redacted pages were flattened to pictures',
+        body: 'the redaction engine isn’t on this device, so each page with a box became an image: nothing under the boxes survives, but the rest of those pages can’t be selected or searched either.',
+      });
+    }
     return [makeRef(out, outName(f, 'redacted'), 'application/pdf', f.id)];
   },
 });

@@ -52,6 +52,25 @@ const io = {
     return Comlink.transfer(img, [img.data.buffer]);
   },
 
+  /**
+   * Fallback redaction without the agpl pack: each page with a box becomes a 200 dpi picture of
+   * itself with the boxes painted black, so nothing under them survives (nor any selectable text).
+   */
+  async flattenRedact(id: string, areas: { page: number; x: number; y: number; w: number; h: number }[], progress?: (p: number) => void) {
+    const src = await openDoc(id);
+    const pages = [...new Set(areas.map((a) => a.page))].sort((a, b) => a - b);
+    const shots: { page: number; jpg: Uint8Array }[] = [];
+    for (const [k, p] of pages.entries()) {
+      progress?.((0.8 * k) / pages.length);
+      const c = await renderPage(src, p, { scale: 200 / 72 });
+      const g = c.getContext('2d') as OffscreenCanvasRenderingContext2D;
+      g.fillStyle = '#000';
+      for (const a of areas.filter((r) => r.page === p)) g.fillRect(a.x * c.width, a.y * c.height, a.w * c.width, a.h * c.height);
+      shots.push({ page: p, jpg: new Uint8Array(await (await c.convertToBlob({ type: 'image/jpeg', quality: 0.9 })).arrayBuffer()) });
+    }
+    return ops.replaceWithImages(id, shots);
+  },
+
   /** Characters of real text on each page (OCR skips pages that already have some). */
   async textChars(id: string) {
     const doc = await openDoc(id);
