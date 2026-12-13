@@ -6,6 +6,7 @@ import { compare, pixelDiff } from './compare.ts';
 import { forget, openDoc } from './io.ts';
 import { ops } from './ops/index.ts';
 import { configure, pageText, renderPage } from './pdfjs.ts';
+import { findQuad, photo, scanPage } from './scan.ts';
 
 const isPdfFile = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
 
@@ -63,6 +64,9 @@ const io = {
 
   compare,
   pixelDiff,
+  photo,
+  findQuad,
+  scanPage,
 
   /** Page boxes in PDF points (as displayed, rotation applied). */
   async pageSizes(id: string) {

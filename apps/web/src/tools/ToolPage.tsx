@@ -27,6 +27,7 @@ export const accepts = (tool: Pick<Tool, 'accepts'>, f: FileRef) =>
 const NEEDS_READABLE = new Set(['unlock', 'repair', 'inspector']);
 
 function defaultCheck(tool: Tool<unknown>, files: FileRef[]): string | null {
+  if (tool.noFiles) return null;
   if (!files.length) return tool.multiInput ? 'add some files first' : 'pick a file first';
   if (!tool.multiInput && files.length > 1) return 'this tool takes one file at a time';
   if (!NEEDS_READABLE.has(tool.id)) {
@@ -140,13 +141,15 @@ export function ToolPage({ tool, initial }: { tool: Tool<unknown>; initial: stri
       ) : (
         <div className="pn-tool">
           <section aria-label="files" style={{ minWidth: 0 }}>
-            {!files.length ? (
+            {!files.length && !tool.noFiles ? (
               <Picker tool={tool} usable={usable} loaded={loaded} onPick={pick} />
             ) : (
               <>
-                <div className="pn-toolbar">
-                  <TextButton onClick={() => pick([])}>{tool.multiInput ? 'change files' : 'change file'}</TextButton>
-                </div>
+                {!tool.noFiles && (
+                  <div className="pn-toolbar">
+                    <TextButton onClick={() => pick([])}>{tool.multiInput ? 'change files' : 'change file'}</TextButton>
+                  </div>
+                )}
                 {tool.Canvas ? <tool.Canvas {...props} /> : <Selected files={files} multi={tool.multiInput} setIds={setIds} />}
               </>
             )}

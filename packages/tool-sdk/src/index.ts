@@ -4,6 +4,7 @@ export * from './diff.ts';
 export * from './engine-files.ts';
 export * from './geometry.ts';
 export * from './pages.ts';
+export * from './scan.ts';
 
 export type ToolCategory = 'organize' | 'optimize' | 'convert' | 'edit' | 'security' | 'smart';
 export type EngineId = 'core' | 'qpdf' | 'ocr' | 'scan' | 'office' | 'agpl';
@@ -59,6 +60,8 @@ export interface Tool<Opts = unknown> extends ToolMeta {
   engines: EngineId[];
   accepts: string[];
   multiInput: boolean;
+  /** the tool makes its own input (camera): no file picker, the canvas shows straight away */
+  noFiles?: boolean;
   defaultOptions: Opts;
   OptionsPanel: FC<OptionsProps<Opts>>;
   /** optional custom left pane (page canvas, crop box, signature placement …) */

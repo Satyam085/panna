@@ -75,3 +75,31 @@ test('phase 3 acceptance: compare highlights a one-word change', async ({ page }
   expect(file).toMatch(/\.zip$|\.pdf$/);
   expect(bytes.length).toBeGreaterThan(500);
 });
+
+test('scan: a photo of a page on a desk becomes a straight, searchable pdf page', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  await page.setViewportSize({ width: 1200, height: 900 });
+  await page.setContent(`<body style="margin:0;background:#3b2e25;width:1200px;height:900px;display:grid;place-items:center">
+    <div style="width:520px;height:735px;background:#f7f5ef;transform:rotate(-7deg);padding:70px 50px;box-sizing:border-box;font:600 40px/1.7 sans-serif;color:#222">
+    <div>Invoice number 4471</div><div>Total due: 12,480</div></div></body>`);
+  const photo = info.outputPath('desk.jpg');
+  writeFileSync(photo, await page.screenshot({ type: 'jpeg', quality: 90 }));
+
+  await openTool(page, 'scan');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByText('pick photos').click();
+  await (await chooser).setFiles(photo);
+  await expect(page.getByRole('img', { name: 'page 1' })).toBeVisible();
+  await page.getByText('make it searchable (ocr)').click();
+  await processAndWait(page);
+  const { file, bytes } = await downloadResult(page);
+  expect(file).toMatch(/^scan-.*\.pdf$/);
+  writeFileSync(info.outputPath('scanned.pdf'), bytes);
+  const doc = await loadPdf(bytes);
+  expect(doc.getPageCount()).toBe(1);
+  const { width, height } = doc.getPage(0).getSize();
+  expect(Math.abs(height / width - 735 / 520)).toBeLessThan(0.05); // the sheet, squared up, not the desk
+  expect(Math.round(Math.max(width, height))).toBe(842); // a4 long side
+  const [text] = await pdfText(bytes);
+  expect(text?.replace(/\s+/g, ' ')).toContain('Invoice number 4471'); // word by word layer: spacing is the viewer's
+});

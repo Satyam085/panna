@@ -26,6 +26,8 @@ export interface ImgToPdfOptions {
   /** points */
   margin: number;
   orientation: 'auto' | 'portrait' | 'landscape';
+  /** with 'fit': make each page's long side this many points (scans); default 1 px = 1 pt */
+  longSide?: number;
 }
 
 /** EXIF orientation of a JPEG (1 = upright). */
@@ -99,7 +101,7 @@ export async function imagesToPdf(ids: string[], o: ImgToPdfOptions, progress?: 
     let pw: number;
     let ph: number;
     if (o.pageSize === 'fit') {
-      const k = Math.min(1, 14400 / Math.max(iw + 2 * o.margin, ih + 2 * o.margin));
+      const k = o.longSide ? o.longSide / Math.max(iw, ih) : Math.min(1, 14400 / Math.max(iw + 2 * o.margin, ih + 2 * o.margin));
       pw = (iw + 2 * o.margin) * k;
       ph = (ih + 2 * o.margin) * k;
     } else {

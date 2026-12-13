@@ -71,6 +71,12 @@ export const TOOLS: ToolEntry[] = [
     'properties',
     'fonts',
   ]),
+  t('scan', 'scan', 'smart', 'camera to clean, straight pdf pages', () => import('./scan.tsx'), [
+    'camera',
+    'photo',
+    'document scanner',
+    'receipt',
+  ]),
   t('compare', 'compare', 'smart', 'see what changed between two versions', () => import('./compare.tsx'), [
     'diff',
     'difference',
