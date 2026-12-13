@@ -1,8 +1,8 @@
-import type { FileRef } from '@panna/tool-sdk';
 import { describe, expect, it } from 'vitest';
 import { PRESETS } from '../../apps/web/src/workflows/presets.ts';
 import { checkSteps, jobsFor, nameOutputs, pool, storable } from '../../apps/web/src/workflows/run.ts';
 import type { Workflow } from '../../apps/web/src/workspace/db.ts';
+import type { FileRef } from '../../packages/tool-sdk/src/index.ts';
 
 const ref = (name: string): FileRef => ({ id: name, name, type: 'application/pdf', size: 1, createdAt: 0 });
 const chainable = (id: string) => !['merge', 'split', 'pdf-to-img'].includes(id);

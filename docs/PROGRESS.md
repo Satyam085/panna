@@ -23,15 +23,20 @@ If the AGPL engine can't run (no pack and no network), redact flattens the affec
 - **scan**: live camera with page detection, auto-capture once the page holds still, corner fixing (drag or arrow keys), filters (magic colour, b&w, original), multi-page sessions, an optional OCR step, and a photo fallback. Tested with Chromium's fake camera at desktop and 360px. Not yet tried on a real Android or iOS device.
 - **edit**: text, boxes, circles, lines, highlights (multiply blend), images and whiteout. Text in Gujarati or Hindi embeds a Noto subset (fontkit); Latin stays in the standard fonts.
 
+**Phase 4: in progress.** Both acceptance checks pass:
+- **workflows**: builder (steps from 13 tools, order checks: merge first, split/protect/ocr-to-text last), batch runner on the worker pool with per-file status, progress, retry, cancel, a screen wake lock and naming templates (`{name}`, `{tool}`, `{date}`, `{workflow}`, `{n}`). Passwords are asked for each run and never saved; per-file picks are dropped when a workflow is saved. Built-in presets: scan cleanup (ocr → compress), send safely (scrub → compress → protect), print booklet. A saved workflow runs on 20 files unattended.
+- **share target / open with**: shared or opened files land in the workspace, newest first, with "open in…" next to each. Tested with a real multipart share POST through the service worker.
+- **palette**: ranked, forgiving search over names and keywords ("cmprs" finds compress), recent tools first, workflows listed, page keys, the active row kept in view.
+
 **Checks** (last run 2026-12-13, system Chromium)
-- 44 unit tests: `pnpm test`. They cover the diff, scan geometry and script runs.
-- e2e (`pnpm e2e`): 47 tool tests on desktop and at 360px, all passing. The isolated project also passes: offline install (every pack, 20 MB with OCR and AGPL), warm start, and perf.
+- 57 unit tests: `pnpm test`. They cover the diff, scan geometry, script runs, workflow rules and palette ranking.
+- e2e (`pnpm e2e`): 54 tests on desktop and at 360px, all passing. The isolated project also passes: offline install (every pack, 20 MB with OCR and AGPL), warm start, and perf.
 - Lighthouse 12 on home, merge, settings and workspace: accessibility 100, best practices 100. Performance is 98 on a 4G mid-range profile (LCP 1.3 s) and 76–78 on Lighthouse's default slow 4G (LCP 4.1 s, mostly the SPA render wait).
 - perf budgets (`tests/e2e/perf.spec.ts`, run with 1 worker), all within budget:
 
   | metric | measured | budget |
   |---|---|---|
-  | initial JS (gzip) | 122 KB | ≤ 250 KB |
+  | initial JS (gzip) | 123 KB | ≤ 250 KB |
   | LCP | ~0.4 s | ≤ 2 s |
   | first 20 thumbnails of a 520-page file | 0.7–0.9 s | < 1 s |
   | merge 10 × 10 MB | ~2.0 s | < 3 s |
@@ -40,7 +45,10 @@ If the AGPL engine can't run (no pack and no network), redact flattens the affec
 ## next
 1. Rest of the AGPL pack: PDF/A, grayscale, and a "maximum" compress through MuPDF. Text-search redaction would also fit here.
 2. Before deploying: put the public source URL on the About page. The AGPL needs a source offer for `packages/engine-agpl` and MuPDF.
-3. Phase 4: workflows and batch, File Handling and Share Target checks, palette polish, pdf→word/excel (beta), office→pdf spike notes.
+3. Rest of phase 4:
+   - pdf→word/excel (beta): the writers are in `packages/engine-core/src/office.ts` (lines, cells, paragraphs, columns → minimal OOXML zipped with fflate, so no `docx`/SheetJS). Still to do: a worker method, two tools (pdf to word, pdf to excel, labelled beta), unit tests for `toLines`/`columns`, and an e2e check that LibreOffice opens the files.
+   - office→pdf spike: write findings to `docs/` (LibreOffice WASM size, cross-origin isolation, licence), mark it out of scope if it doesn't fit.
+   - delete the empty `packages/engine-office`, `engine-qpdf` and `engine-scan` stubs (then `pnpm install` to update the lockfile).
 4. Try scan on a real Android Chrome and iOS Safari device (plan's phase 3 check). Only emulation has run so far.
 5. Deploy to Cloudflare Pages (`pnpm deploy`). This needs the owner's Cloudflare account.
 
