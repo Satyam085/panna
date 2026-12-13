@@ -16,6 +16,7 @@ import { Route as SettingsRouteImport } from './routes/settings'
 import { Route as WorkflowsRouteImport } from './routes/workflows'
 import { Route as WorkspaceRouteImport } from './routes/workspace'
 import { Route as DevComponentsRouteImport } from './routes/dev.components'
+import { Route as WorkflowsIdRouteImport } from './routes/workflows_.$id'
 
 const IndexRoute = IndexRouteImport.update({
   id: '/',
@@ -52,6 +53,11 @@ const DevComponentsRoute = DevComponentsRouteImport.update({
   path: '/dev/components',
   getParentRoute: () => rootRouteImport,
 } as any)
+const WorkflowsIdRoute = WorkflowsIdRouteImport.update({
+  id: '/workflows_/$id',
+  path: '/workflows/$id',
+  getParentRoute: () => rootRouteImport,
+} as any)
 
 export interface FileRoutesByFullPath {
   '/': typeof IndexRoute
@@ -61,6 +67,7 @@ export interface FileRoutesByFullPath {
   '/workflows': typeof WorkflowsRoute
   '/workspace': typeof WorkspaceRoute
   '/dev/components': typeof DevComponentsRoute
+  '/workflows/$id': typeof WorkflowsIdRoute
 }
 export interface FileRoutesByTo {
   '/': typeof IndexRoute
@@ -70,6 +77,7 @@ export interface FileRoutesByTo {
   '/workflows': typeof WorkflowsRoute
   '/workspace': typeof WorkspaceRoute
   '/dev/components': typeof DevComponentsRoute
+  '/workflows/$id': typeof WorkflowsIdRoute
 }
 export interface FileRoutesById {
   __root__: typeof rootRouteImport
@@ -80,6 +88,7 @@ export interface FileRoutesById {
   '/workflows': typeof WorkflowsRoute
   '/workspace': typeof WorkspaceRoute
   '/dev/components': typeof DevComponentsRoute
+  '/workflows_/$id': typeof WorkflowsIdRoute
 }
 export interface FileRouteTypes {
   fileRoutesByFullPath: FileRoutesByFullPath
@@ -91,6 +100,7 @@ export interface FileRouteTypes {
     | '/workflows'
     | '/workspace'
     | '/dev/components'
+    | '/workflows/$id'
   fileRoutesByTo: FileRoutesByTo
   to:
     | '/'
@@ -100,6 +110,7 @@ export interface FileRouteTypes {
     | '/workflows'
     | '/workspace'
     | '/dev/components'
+    | '/workflows/$id'
   id:
     | '__root__'
     | '/'
@@ -109,6 +120,7 @@ export interface FileRouteTypes {
     | '/workflows'
     | '/workspace'
     | '/dev/components'
+    | '/workflows_/$id'
   fileRoutesById: FileRoutesById
 }
 export interface RootRouteChildren {
@@ -119,6 +131,7 @@ export interface RootRouteChildren {
   WorkflowsRoute: typeof WorkflowsRoute
   WorkspaceRoute: typeof WorkspaceRoute
   DevComponentsRoute: typeof DevComponentsRoute
+  WorkflowsIdRoute: typeof WorkflowsIdRoute
 }
 
 declare module '@tanstack/react-router' {
@@ -172,6 +185,13 @@ declare module '@tanstack/react-router' {
       preLoaderRoute: typeof DevComponentsRouteImport
       parentRoute: typeof rootRouteImport
     }
+    '/workflows_/$id': {
+      id: '/workflows_/$id'
+      path: '/workflows/$id'
+      fullPath: '/workflows/$id'
+      preLoaderRoute: typeof WorkflowsIdRouteImport
+      parentRoute: typeof rootRouteImport
+    }
   }
 }
 
@@ -183,6 +203,7 @@ const rootRouteChildren: RootRouteChildren = {
   WorkflowsRoute: WorkflowsRoute,
   WorkspaceRoute: WorkspaceRoute,
   DevComponentsRoute: DevComponentsRoute,
+  WorkflowsIdRoute: WorkflowsIdRoute,
 }
 export const routeTree = rootRouteImport
   ._addFileChildren(rootRouteChildren)

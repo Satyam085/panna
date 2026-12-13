@@ -1832,3 +1832,116 @@ h1[tabindex="-1"]:focus {
   outline: 2px solid var(--np-focus);
   outline-offset: 2px;
 }
+
+/* ---------- workflows ---------- */
+.pn-flow {
+  display: grid;
+  gap: 40px;
+  margin-top: 30px;
+}
+@media (min-width: 960px) {
+  .pn-flow {
+    grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
+    align-items: start;
+  }
+}
+.pn-steps {
+  display: grid;
+  gap: 10px;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pn-step {
+  padding: 10px 0 10px 15px;
+  border-left: 2px solid var(--np-hairline);
+}
+.pn-step-n {
+  display: inline-grid;
+  place-items: center;
+  width: 24px;
+  height: 24px;
+  background: var(--np-n-900);
+  color: var(--np-text-2);
+  font-size: 12px;
+}
+.pn-step-opts {
+  margin-top: 15px;
+  padding: 20px;
+  background: var(--np-surface);
+  box-shadow: inset 0 0 0 1px var(--np-hairline);
+}
+.pn-iconbtn[data-dir="up"] svg {
+  transform: rotate(-90deg);
+}
+.pn-iconbtn[data-dir="down"] svg {
+  transform: rotate(90deg);
+}
+.pn-iconbtn:disabled {
+  opacity: 0.3;
+  cursor: default;
+}
+.pn-addstep {
+  display: grid;
+  gap: 10px;
+  justify-items: start;
+}
+.pn-addstep select {
+  min-width: 220px;
+}
+.pn-problem {
+  color: var(--np-red);
+  font: 600 13px / 18px var(--np-font-sans);
+}
+.pn-runner {
+  padding: 20px;
+  background: var(--np-surface);
+  box-shadow: inset 0 0 0 1px var(--np-hairline);
+}
+.pn-files-short {
+  max-height: 420px;
+  overflow: auto;
+}
+.pn-jobs {
+  display: grid;
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pn-job {
+  display: grid;
+  gap: 8px;
+  padding: 12px 0;
+  border-bottom: 1px solid var(--np-hairline);
+}
+.pn-job .pn-file-name {
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pn-job-out {
+  min-width: 0;
+  flex: 1;
+  overflow: hidden;
+  color: var(--np-text-2);
+  font: 500 13px / 18px var(--np-font-mono, monospace);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pn-job-err {
+  flex: 1;
+  color: var(--np-error-200);
+  font: 500 13px / 18px var(--np-font-sans);
+}
+[data-np-theme="light"] .pn-job-err {
+  color: var(--np-red);
+}
+.pn-flowlink {
+  display: block;
+  color: inherit;
+  text-decoration: none;
+}
+.pn-flowlink:hover {
+  text-decoration: underline;
+}

@@ -347,9 +347,11 @@ function Result({
         <PlunkButton kind="flat" onClick={again}>
           start over
         </PlunkButton>
-        <PlunkButton kind="flat" onClick={() => setSaving(true)} icon={<Icon name="flow" size={16} />}>
-          save as workflow
-        </PlunkButton>
+        {(tool.chainable || tool.id === 'merge' || tool.id === 'split') && (
+          <PlunkButton kind="flat" onClick={() => setSaving(true)} icon={<Icon name="flow" size={16} />}>
+            save as workflow
+          </PlunkButton>
+        )}
       </div>
       <div className="pn-files">
         {run.outputs.map((f) => (
