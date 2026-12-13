@@ -1,0 +1,10 @@
+node_modules/
+dist/
+*.tsbuildinfo
+apps/web/public/engines/
+apps/web/dev-dist/
+tests/corpus/out/
+test-results/
+playwright-report/
+.wrangler/
+apps/web/src/generated/

@@ -1,0 +1,32 @@
+{
+  "name": "panna",
+  "private": true,
+  "type": "module",
+  "packageManager": "pnpm@12.29.0",
+  "engines": {
+    "node": ">=24"
+  },
+  "scripts": {
+    "dev": "pnpm -F @panna/web dev",
+    "build": "pnpm -F @panna/web build",
+    "serve": "node tools/serve-dist.ts apps/web/dist",
+    "test": "vitest run",
+    "e2e": "playwright test --project=desktop --project=mobile && playwright test --project=isolated --workers=1",
+    "corpus": "node tests/corpus/generate.ts",
+    "lint": "biome check",
+    "format": "biome check --write",
+    "typecheck": "tsc --noEmit -p . && tsc --noEmit -p apps/web && tsc --noEmit -p apps/web/tsconfig.sw.json",
+    "deploy": "pnpm dlx wrangler pages deploy apps/web/dist --project-name panna",
+    "icons": "node tools/make-icons.ts"
+  },
+  "devDependencies": {
+    "@biomejs/biome": "^2.6.10",
+    "@playwright/test": "^1.66.0",
+    "@types/node": "^26.6.12",
+    "fflate": "0.8.4",
+    "pdf-lib": "npm:@cantoo/pdf-lib@^2.11.1",
+    "pdfjs-dist": "6.5.438",
+    "typescript": "^7.0.2",
+    "vitest": "^5.1.2"
+  }
+}
