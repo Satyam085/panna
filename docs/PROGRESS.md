@@ -53,6 +53,7 @@ If the AGPL engine can't run (no pack and no network), redact flattens the affec
 4. Deploy to Cloudflare Pages (`pnpm deploy`). This needs the owner's Cloudflare account.
 
 ## known issues / deviations
+- Dark only. The plan left room for a light theme later. It was built, then removed by request (2026-12-13). NeoPOP's light bottom sheets still use the light tokens in `neopop.css`.
 - Text from edit and sign can be Latin, Gujarati or Hindi. Watermark, page numbers and bates still use only the standard fonts (Latin).
 - scan uses a small built-in page detector (Otsu threshold, largest bright region, x±y corners) and a perspective warp, not jscanify + OpenCV.js. That saves a 10 MB pack. It needs the paper to be lighter than what it lies on; otherwise you fix the corners by hand.
 - OCR ships Tesseract's SIMD build only (Chrome 91+, Firefox 89+, Safari 16.4+).

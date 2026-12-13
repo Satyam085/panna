@@ -1,8 +1,8 @@
 import { formatBytes, packBytes } from '@panna/tool-sdk';
 import { createFileRoute, Link } from '@tanstack/react-router';
-import { type CSSProperties, useEffect, useState } from 'react';
+import { type CSSProperties, useEffect } from 'react';
 import { toast } from '../components/Toast.tsx';
-import { Icon, PlunkButton, ProgressBar, SegmentedControl, Tag } from '../components/ui.tsx';
+import { Icon, PlunkButton, ProgressBar, Tag } from '../components/ui.tsx';
 import { pauseInstall, refreshStatus, useInstall } from '../engines/install.ts';
 import { manifest } from '../engines/manifest.ts';
 import { offlineSize, startFullInstall, usePwa } from '../pwa.ts';
@@ -11,17 +11,10 @@ import { refreshUsage, requestPersist, useWorkspace } from '../workspace/store.t
 
 export const Route = createFileRoute('/settings')({ component: Settings });
 
-export type Theme = 'dark' | 'light';
-export const applyTheme = (t: Theme) => {
-  document.documentElement.dataset.npTheme = t;
-  document.querySelector('meta[name="theme-color"]')?.setAttribute('content', t === 'dark' ? '#0d0d0d' : '#ffffff');
-};
-
 function Settings() {
   const { packs, running, ready } = useInstall();
   const { usage, quota, persisted } = useWorkspace();
   const standalone = usePwa((s) => s.standalone);
-  const [theme, setTheme] = useState<Theme>(() => (localStorage.getItem('panna:theme') as Theme) || 'dark');
   useEffect(() => {
     refreshStatus();
     refreshUsage();
@@ -119,25 +112,6 @@ function Settings() {
             </>
           )}
         </p>
-      </section>
-
-      <section className="pn-section" aria-labelledby="look-h">
-        <h2 id="look-h" className="np-heading">
-          look
-        </h2>
-        <SegmentedControl
-          label="theme"
-          value={theme}
-          onChange={(t) => {
-            setTheme(t);
-            localStorage.setItem('panna:theme', t);
-            applyTheme(t);
-          }}
-          options={[
-            ['dark', 'dark'],
-            ['light', 'light'],
-          ]}
-        />
       </section>
 
       <section className="pn-section" aria-labelledby="defaults-h">

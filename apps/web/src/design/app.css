@@ -1913,9 +1913,6 @@ h1[tabindex="-1"]:focus {
   color: var(--np-error-200);
   font: 500 13px / 18px var(--np-font-sans);
 }
-[data-np-theme="light"] .pn-job-err {
-  color: var(--np-red);
-}
 .pn-flowlink {
   display: block;
   color: inherit;
