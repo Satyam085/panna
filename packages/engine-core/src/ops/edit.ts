@@ -1,5 +1,6 @@
 import { parseRanges, rangeIndexes, tileCentres } from '@panna/tool-sdk';
 import {
+  concatTransformationMatrix,
   degrees,
   PDFArray,
   PDFCheckBox,
@@ -15,6 +16,8 @@ import {
   PDFSignature,
   PDFString,
   PDFTextField,
+  popGraphicsState,
+  pushGraphicsState,
   StandardFonts,
 } from 'pdf-lib';
 import { bytesOf, output } from '../io.ts';
@@ -256,6 +259,45 @@ function hasJs(doc: PDFDocument): boolean {
   if (names instanceof PDFDict && names.has(PDFName.of('JavaScript'))) return true;
   const oa = doc.catalog.lookup(PDFName.of('OpenAction'));
   return oa instanceof PDFDict && oa.lookup(PDFName.of('S'))?.toString() === '/JavaScript';
+}
+
+/** One OCR result: a text-only page from tesseract, and the clockwise skew (radians) it was read at. */
+export interface TextLayer {
+  page: number;
+  pdf: Uint8Array;
+  angle: number;
+}
+
+/**
+ * Lays invisible OCR text over pages ("sandwich" PDF). A page read straightened is turned by the same
+ * angle first, so the scan comes out straight and the text sits on it.
+ */
+export async function addTextLayers(id: string, layers: TextLayer[], progress?: Progress) {
+  const doc = await load(id);
+  const pages = doc.getPages();
+  for (const [k, l] of layers.entries()) {
+    progress?.(k / layers.length);
+    const page = pages[l.page];
+    if (!page) continue;
+    if (l.angle) {
+      // visual clockwise = negative in pdf space (y up); turn about the visible centre
+      const { x, y, width, height } = page.getCropBox();
+      const [cx, cy, c, s] = [x + width / 2, y + height / 2, Math.cos(-l.angle), Math.sin(-l.angle)];
+      const ctx = doc.context;
+      page.node.wrapContentStreams(
+        ctx.register(
+          ctx.contentStream([pushGraphicsState(), concatTransformationMatrix(c, s, -s, c, cx - cx * c + cy * s, cy - cx * s - cy * c)]),
+        ),
+        ctx.register(ctx.contentStream([popGraphicsState()])),
+      );
+    }
+    const [layer] = await doc.embedPdf(l.pdf);
+    if (!layer) continue;
+    const pl = placer(page);
+    const at = pl.centred(pl.width / 2, pl.height / 2, pl.width, pl.height);
+    page.drawPage(layer, { x: at.x, y: at.y, width: pl.width, height: pl.height, rotate: degrees(at.rotate) });
+  }
+  return output(await save(doc), doc.getPageCount());
 }
 
 export async function getMeta(id: string) {

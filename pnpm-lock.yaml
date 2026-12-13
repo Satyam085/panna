@@ -236,6 +236,9 @@ importers:
       '@panna/engine-core':
         specifier: workspace:*
         version: link:../../packages/engine-core
+      '@panna/engine-ocr':
+        specifier: workspace:*
+        version: link:../../packages/engine-ocr
       '@panna/tool-sdk':
         specifier: workspace:*
         version: link:../../packages/tool-sdk
@@ -307,7 +310,26 @@ importers:
         specifier: ^6.5.438
         version: 6.5.438
 
-  packages/engine-ocr: {}
+  packages/engine-ocr:
+    dependencies:
+      '@panna/tool-sdk':
+        specifier: workspace:*
+        version: link:../tool-sdk
+      '@tesseract.js-data/eng':
+        specifier: 1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/guj':
+        specifier: 1.0.0
+        version: 1.0.0
+      '@tesseract.js-data/hin':
+        specifier: 1.0.0
+        version: 1.0.0
+      comlink:
+        specifier: ^4.4.2
+        version: 4.4.2
+      tesseract.js-core:
+        specifier: 6.1.2
+        version: 6.1.2
 
   packages/engine-office: {}
 
@@ -1384,6 +1406,15 @@ packages:
   '@tanstack/virtual-file-routes@1.162.0':
     resolution: {integrity: sha512-uhOeFyxLcU41HzvrxsGpiWdcMbScY1EDgbZ5K7DVRMYInbLYWAC0EA/kx9wXAoSM8q82bUG2hRl8+EAjE6XAbA==}
     engines: {node: '>=20.19'}
+
+  '@tesseract.js-data/eng@1.0.0':
+    resolution: {integrity: sha512-mbTumm6KQPUHyzTPQaF3ObXYnx0SqqfV2nabqFVQBwD6Kl7PhGSLSzOlfFTWy0P3BjghaSKA2W9GB19Jk+ZcTg==}
+
+  '@tesseract.js-data/guj@1.0.0':
+    resolution: {integrity: sha512-/Ldf24kEMKeZ1h/W+F8HinqujdWMfNS8yORPm4E/zCMwkyEsod1D9ywCeaNLm/m8voDob1tdgjGuRnCiJPq3Nw==}
+
+  '@tesseract.js-data/hin@1.0.0':
+    resolution: {integrity: sha512-MB6WY6g4SAtrs+Xuyz5JDDsLFCykCwIESV7M9KkyxF71bxBqhLa8e7GJi5yGa/Wl6V4nuC7LWX/EMdSyTINTvg==}
 
   '@trickfilm400/rollup-plugin-off-main-thread@3.0.0-pre1':
     resolution: {integrity: sha512-/67zpWDBLV+oYAEL682s1ktXL0HgqX76f6gaVGkGnVZlBbm1zd0v4Bz8MFF2GGhoX9rvfq3KSQHubFHwa6w6/Q==}
@@ -2503,6 +2534,9 @@ packages:
     resolution: {integrity: sha512-VPi1CkDvCWLGUVIToctNBG+NdHbSXwOPjHJnQ3pdB0XknaldnI76wSkAFOGxV2ZdkzOP5d6gpQ5c58XvDghRvw==}
     engines: {node: '>=10'}
     hasBin: true
+
+  tesseract.js-core@6.1.2:
+    resolution: {integrity: sha512-pv4GjmramjdObhDyR1q85Td8X60Puu/lGQn7Kw2id05LLgHhAcWgnz6xSdMCSxBMWjQDmMyDXPTC2aqADdpiow==}
 
   tinybench@6.2.5:
     resolution: {integrity: sha512-b/8GRMdnY4cqkfCLyaFpTGIv1qwfi3oT0mWaepwT++6Z/ZrYehNfZZ2JDKVLKGhNoEkS3IIB1ELtCT0XS5DtOA==}
@@ -3898,6 +3932,12 @@ snapshots:
 
   '@tanstack/virtual-file-routes@1.162.0': {}
 
+  '@tesseract.js-data/eng@1.0.0': {}
+
+  '@tesseract.js-data/guj@1.0.0': {}
+
+  '@tesseract.js-data/hin@1.0.0': {}
+
   '@trickfilm400/rollup-plugin-off-main-thread@3.0.0-pre1':
     dependencies:
       ejs: 3.1.10
@@ -5029,6 +5069,8 @@ snapshots:
       acorn: 8.19.2
       commander: 2.20.3
       source-map-support: 0.5.21
+
+  tesseract.js-core@6.1.2: {}
 
   tinybench@6.2.5: {}
 

@@ -19,6 +19,7 @@
     "@fontsource/playfair-display": "^5.3.1",
     "@panna/engine-agpl": "workspace:*",
     "@panna/engine-core": "workspace:*",
+    "@panna/engine-ocr": "workspace:*",
     "@panna/tool-sdk": "workspace:*",
     "@tanstack/react-router": "^1.171.0",
     "comlink": "^4.4.2",

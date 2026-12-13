@@ -47,6 +47,18 @@ export const PACKS: PackSpec[] = [
     ],
   },
   {
+    id: 'ocr',
+    label: 'text recognition (english, gujarati, hindi)',
+    from: 'packages/engine-ocr',
+    dep: 'tesseract.js-core',
+    entries: [{ src: 'tesseract-core-simd-lstm.wasm' }],
+    more: [
+      ['@tesseract.js-data/eng', [{ src: '4.0.0_best_int/eng.traineddata.gz' }]],
+      ['@tesseract.js-data/guj', [{ src: '4.0.0_best_int/guj.traineddata.gz' }]],
+      ['@tesseract.js-data/hin', [{ src: '4.0.0_best_int/hin.traineddata.gz' }]],
+    ],
+  },
+  {
     // optional AGPL pack (plan rule 7): only packages/engine-agpl loads it
     id: 'agpl',
     label: 'redaction (mupdf, agpl)',

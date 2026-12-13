@@ -6,6 +6,7 @@
 // - the first use of an engine with a download (qpdf, ocr, …) shows a progress toast
 import type { AgplApi } from '@panna/engine-agpl';
 import type { CoreApi } from '@panna/engine-core';
+import type { OcrApi } from '@panna/engine-ocr';
 import type { EngineApis, EngineId, EngineRegistry } from '@panna/tool-sdk';
 import { formatBytes, packBytes } from '@panna/tool-sdk';
 import * as Comlink from 'comlink';
@@ -17,16 +18,18 @@ declare module '@panna/tool-sdk' {
   interface EngineApis {
     core: Comlink.Remote<CoreApi>;
     agpl: Comlink.Remote<AgplApi>;
+    ocr: Comlink.Remote<OcrApi>;
   }
 }
 
 const SPAWN: Partial<Record<EngineId, () => Worker>> = {
   core: () => new Worker(new URL('./workers/core.ts', import.meta.url), { type: 'module', name: 'panna-core' }),
   agpl: () => new Worker(new URL('./workers/agpl.ts', import.meta.url), { type: 'module', name: 'panna-agpl' }),
+  ocr: () => new Worker(new URL('./workers/ocr.ts', import.meta.url), { type: 'module', name: 'panna-ocr' }),
 };
 
 /** Packs that must be on the device before the engine starts (core loads its data lazily). */
-const PACKS: Partial<Record<EngineId, string[]>> = { agpl: ['agpl'] };
+const PACKS: Partial<Record<EngineId, string[]>> = { agpl: ['agpl'], ocr: ['ocr'] };
 
 export const POOL_MAX = Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
 const IDLE_MS = 60_000;

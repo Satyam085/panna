@@ -71,6 +71,13 @@ export const TOOLS: ToolEntry[] = [
     'properties',
     'fonts',
   ]),
+  t('ocr', 'ocr', 'smart', 'make scans searchable: english, gujarati, hindi', () => import('./ocr.tsx'), [
+    'text recognition',
+    'searchable',
+    'scan to text',
+    'gujarati',
+    'hindi',
+  ]),
 ];
 
 export const toolById = (id: string) => TOOLS.find((x) => x.id === id);

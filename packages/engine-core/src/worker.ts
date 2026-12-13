@@ -4,7 +4,7 @@ import { type EngineManifest, opfsDir, writeOpfsFile } from '@panna/tool-sdk';
 import * as Comlink from 'comlink';
 import { forget, openDoc } from './io.ts';
 import { ops } from './ops/index.ts';
-import { configure, renderPage } from './pdfjs.ts';
+import { configure, pageText, renderPage } from './pdfjs.ts';
 
 const isPdfFile = (f: File) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
 
@@ -41,6 +41,23 @@ const io = {
   async render(id: string, index: number, scale: number, type = 'image/png', quality = 0.92) {
     const canvas = await renderPage(await openDoc(id), index, { scale });
     return canvas.convertToBlob({ type, quality });
+  },
+
+  /** Raw pixels of one page (for OCR), handed over without a copy. */
+  async pixels(id: string, index: number, scale: number) {
+    const canvas = await renderPage(await openDoc(id), index, { scale });
+    const img = (canvas.getContext('2d') as OffscreenCanvasRenderingContext2D).getImageData(0, 0, canvas.width, canvas.height);
+    return Comlink.transfer(img, [img.data.buffer]);
+  },
+
+  /** Characters of real text on each page (OCR skips pages that already have some). */
+  async textChars(id: string) {
+    const doc = await openDoc(id);
+    return Promise.all(
+      Array.from({ length: doc.numPages }, async (_, i) =>
+        (await pageText(doc, i)).content.items.reduce((n, it) => n + ('str' in it ? it.str.trim().length : 0), 0),
+      ),
+    );
   },
 
   /** Page boxes in PDF points (as displayed, rotation applied). */

@@ -3,7 +3,7 @@
 
 import { output } from '../io.ts';
 import { extractImages, imagesToPdf, pdfToImages, zipFiles } from './convert.ts';
-import { bates, fillForm, getFields, getMeta, pageNumbers, setMeta, stamp, watermark } from './edit.ts';
+import { addTextLayers, bates, fillForm, getFields, getMeta, pageNumbers, setMeta, stamp, watermark } from './edit.ts';
 import { inkCoverage, inspect, writeText } from './inspect.ts';
 import { booklet, nup } from './layout.ts';
 import { assemble, crop, merge, rotate, split } from './organize.ts';
@@ -24,6 +24,7 @@ export const ops = {
   pageNumbers,
   bates,
   stamp,
+  addTextLayers,
   getMeta,
   setMeta,
   getFields,
@@ -48,7 +49,7 @@ export const ops = {
 };
 
 export type { ImgToPdfOptions } from './convert.ts';
-export type { BatesOptions, FieldInfo, FontName, Meta, NumberOptions, StampItem, WatermarkOptions } from './edit.ts';
+export type { BatesOptions, FieldInfo, FontName, Meta, NumberOptions, StampItem, TextLayer, WatermarkOptions } from './edit.ts';
 export type { Inspection } from './inspect.ts';
 export type { NupOptions, SheetSize } from './layout.ts';
 export type { CropBox, MergeInput, PageSpec, SplitMode } from './organize.ts';
