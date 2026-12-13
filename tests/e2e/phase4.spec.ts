@@ -2,8 +2,8 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
-import { PDFDocument } from 'pdf-lib';
-import { corpus, downloadResult, pdfText, unzip } from './helpers.ts';
+import { PDFDocument, StandardFonts } from 'pdf-lib';
+import { corpus, downloadResult, openTool, pdfText, processAndWait, unzip } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
   await page.addInitScript(() => {
@@ -154,4 +154,64 @@ test('palette: forgiving search, workflows, recent tools first @mobile', async (
   await page.keyboard.press('Control+k');
   await search.fill('qqqzz');
   await expect(page.getByRole('status').filter({ hasText: 'nothing matches' })).toBeVisible();
+});
+
+test('pdf to word and excel (beta): libreoffice opens both, text and numbers intact', async ({ page }, info) => {
+  test.skip(spawnSync('soffice', ['--version']).error !== undefined, 'needs libreoffice to read the results');
+  test.setTimeout(120_000);
+  const doc = await PDFDocument.create();
+  const font = await doc.embedFont(StandardFonts.Helvetica);
+  const p1 = doc.addPage([595, 842]);
+  p1.drawText('Quarterly report', { x: 72, y: 760, size: 24, font });
+  p1.drawText('Sales grew in every region this quarter, led by the west, where two new', { x: 72, y: 720, size: 11, font });
+  p1.drawText('stores opened in August.', { x: 72, y: 706, size: 11, font });
+  const right = (t: string, y: number) => p1.drawText(t, { x: 400 - font.widthOfTextAtSize(t, 11), y, size: 11, font });
+  for (const [k, [item, qty, price]] of [
+    ['Item', 'Qty', 'Price'],
+    ['Tea', '2', '40'],
+    ['Coffee beans', '1', '12,480'],
+  ].entries()) {
+    const y = 660 - k * 16;
+    p1.drawText(item as string, { x: 72, y, size: 11, font });
+    right(qty as string, y);
+    p1.drawText(price as string, { x: 480 - font.widthOfTextAtSize(price as string, 11), y, size: 11, font });
+  }
+  doc.addPage([595, 842]).drawText('Notes on page two', { x: 72, y: 760, size: 11, font });
+  const pdf = info.outputPath('report.pdf');
+  writeFileSync(pdf, await doc.save());
+  const profile = `-env:UserInstallation=file://${info.outputPath('lo-profile')}`;
+  const convert = (file: string, to: string) => {
+    const r = spawnSync('soffice', ['--headless', profile, '--convert-to', to, '--outdir', info.outputPath('lo'), file], {
+      encoding: 'utf8',
+      timeout: 60_000,
+    });
+    expect(r.status, r.stderr).toBe(0);
+    return readFileSync(info.outputPath('lo', `report.${to.split(':')[0]}`), 'utf8');
+  };
+
+  for (const [tool, ext] of [
+    ['pdf-to-word', 'docx'],
+    ['pdf-to-excel', 'xlsx'],
+  ] as const) {
+    await openTool(page, tool);
+    const chooser = page.waitForEvent('filechooser');
+    await page.getByRole('button', { name: /pick files/ }).click();
+    await (await chooser).setFiles(pdf);
+    await processAndWait(page);
+    const { bytes, file } = await downloadResult(page);
+    expect(file).toBe(`report.${ext}`);
+    writeFileSync(info.outputPath(file), bytes);
+    if (ext === 'docx') {
+      const text = convert(info.outputPath(file), 'txt:Text');
+      expect(text).toContain('Quarterly report');
+      expect(text).toContain('where two new stores opened in August.'); // one paragraph, not two lines
+      expect(text).toMatch(/Coffee beans\t1\t12,480/);
+      expect(text).toContain('Notes on page two');
+    } else {
+      expect(new TextDecoder().decode(unzip(bytes)['xl/worksheets/sheet1.xml'])).toMatch(/<v>12480<\/v>/);
+      const csv = convert(info.outputPath(file), 'csv');
+      expect(csv).toMatch(/^Item,Qty,Price$/m);
+      expect(csv).toMatch(/^Coffee beans,1,12480$/m);
+    }
+  }
 });

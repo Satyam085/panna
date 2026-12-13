@@ -3,7 +3,8 @@
 import { type EngineManifest, opfsDir, writeOpfsFile } from '@panna/tool-sdk';
 import * as Comlink from 'comlink';
 import { compare, pixelDiff } from './compare.ts';
-import { forget, openDoc } from './io.ts';
+import { forget, openDoc, output } from './io.ts';
+import { docx, pageTexts, xlsx } from './office.ts';
 import { ops } from './ops/index.ts';
 import { configure, pageText, renderPage } from './pdfjs.ts';
 import { findQuad, photo, scanPage } from './scan.ts';
@@ -79,6 +80,14 @@ const io = {
         (await pageText(doc, i)).content.items.reduce((n, it) => n + ('str' in it ? it.str.trim().length : 0), 0),
       ),
     );
+  },
+
+  /** pdf → word or excel (beta): text with its positions, rebuilt as paragraphs or table cells. */
+  async toOffice(id: string, kind: 'docx' | 'xlsx', progress?: (p: number) => void) {
+    const pages = await pageTexts(id, progress);
+    if (!pages.some((p) => p.lines.length))
+      throw new Error('this pdf has no text to convert, so it’s probably a scan. run ocr on it first');
+    return output(kind === 'docx' ? docx(pages) : xlsx(pages));
   },
 
   compare,

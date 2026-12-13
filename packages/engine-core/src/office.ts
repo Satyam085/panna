@@ -120,7 +120,10 @@ export function docx(pages: PageText[]): Uint8Array {
   const out: string[] = [];
   for (const [pi, page] of pages.entries()) {
     if (pi > 0) out.push('<w:p><w:r><w:br w:type="page"/></w:r></w:p>');
-    const right = Math.max(...page.lines.map((l) => l.cells.at(-1)?.right ?? 0));
+    // the text block's edges, from plain lines only (a table may stick out further)
+    const plain = page.lines.flatMap((l) => (l.cells.length === 1 && l.cells[0] ? [l.cells[0]] : []));
+    const right = Math.max(...plain.map((c) => c.right));
+    const blockLeft = Math.min(...plain.map((c) => c.x));
     let open: Para | null = null;
     for (const line of page.lines) {
       const heading = line.size >= body * 1.2;
@@ -131,10 +134,11 @@ export function docx(pages: PageText[]): Uint8Array {
         out.push(row(line, heading));
         continue;
       }
-      // a line that stops well short of the right edge ends its paragraph
-      const short = cell.right < right - body * 4;
+      // a line that stops well short of the right edge ends its paragraph; an indented one starts one
+      const short = cell.right < right - body * 5;
       if (
         open &&
+        cell.x <= blockLeft + body &&
         !heading &&
         !open.heading &&
         !open.short &&

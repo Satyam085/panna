@@ -312,7 +312,9 @@ function Result({
   const one = run.outputs.length === 1 ? run.outputs[0] : undefined;
   const pdfOut = run.outputs.every((f) => isPdf(f));
   const ids = run.outputs.map((f) => f.id).join(',');
-  const next = TOOLS.filter((t) => t.id !== tool.id && (pdfOut ? t.id !== 'img-to-pdf' : t.id === 'img-to-pdf'));
+  const imgOut = run.outputs.every((f) => f.type.startsWith('image/'));
+  // word, excel and text results have nowhere to go next in panna
+  const next = TOOLS.filter((t) => t.id !== tool.id && (pdfOut ? t.id !== 'img-to-pdf' : imgOut && t.id === 'img-to-pdf'));
   const [saving, setSaving] = useState(false);
 
   const downloadAll = async () => {
@@ -368,7 +370,7 @@ function Result({
           />
         ))}
       </div>
-      <section className="pn-section" aria-label="continue with another tool">
+      <section className="pn-section" aria-label="continue with another tool" hidden={!next.length}>
         <p className="np-eyebrow">continue with another tool</p>
         <div className="pn-row">
           {next.map((t) => (

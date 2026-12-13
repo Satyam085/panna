@@ -37,6 +37,16 @@ export const TOOLS: ToolEntry[] = [
   t('crop', 'crop', 'organize', 'trim margins off pages', () => import('./crop.tsx'), ['trim', 'margins']),
   t('img-to-pdf', 'images to pdf', 'convert', 'jpg, png, webp, heic → one pdf', () => import('./img-to-pdf.tsx'), ['jpg', 'png', 'photo']),
   t('pdf-to-img', 'pdf to images', 'convert', 'every page as png or jpg', () => import('./pdf-to-img.tsx'), ['png', 'jpg', 'export']),
+  t('pdf-to-word', 'pdf to word', 'convert', 'beta · editable .docx, best for simple documents', () => import('./pdf-to-word.tsx'), [
+    'docx',
+    'doc',
+    'editable',
+  ]),
+  t('pdf-to-excel', 'pdf to excel', 'convert', 'beta · tables to .xlsx, best for simple documents', () => import('./pdf-to-excel.tsx'), [
+    'xlsx',
+    'spreadsheet',
+    'table',
+  ]),
   t('extract-images', 'extract images', 'convert', 'pull out embedded pictures, untouched', () => import('./extract-images.tsx')),
   t('watermark', 'watermark', 'edit', 'stamp text or a logo on pages', () => import('./watermark.tsx'), ['stamp', 'confidential']),
   t('page-numbers', 'page numbers', 'edit', '“page 3 of 12”, wherever you like', () => import('./page-numbers.tsx'), ['number', 'footer']),
