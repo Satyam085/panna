@@ -143,7 +143,9 @@ export function run(packs = PACKS): EngineManifest {
   const built = Object.fromEntries(packs.map((p) => [p.id, buildPack(p)]));
   const all = Object.values(built).flatMap((p) => p.files.map((f) => f.sha256));
   const manifest: EngineManifest = { build: sha(Buffer.from(all.join())).slice(0, 12), packs: built };
-  writeFileSync(join(OUT, 'manifest.json'), `${JSON.stringify(manifest, null, 1)}\n`);
+  const text = `${JSON.stringify(manifest, null, 1)}\n`;
+  writeFileSync(join(OUT, 'manifest.json'), text); // served: the app checks it for updates
+  writeFileSync(join(ROOT, 'apps/web/src/engines/manifest.json'), text); // bundled: vite won't import from public/
   return manifest;
 }
 

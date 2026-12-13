@@ -7,8 +7,8 @@
 // - before a new version can activate it first fetches every changed file of the packs this
 //   device already has, so the installed app is never half-updated.
 import { type EngineManifest, packUrls, urlHashes } from '@panna/tool-sdk';
-import embedded from '../public/engines/manifest.json';
 import { cacheEngineUrl, ENGINE_CACHE } from './engines/cache.ts';
+import embedded from './engines/manifest.json';
 
 declare const self: ServiceWorkerGlobalScope & { __WB_MANIFEST: { url: string; revision: string | null }[] };
 
