@@ -72,7 +72,7 @@ export async function repair(id: string) {
 // ---------- compress ----------
 export type CompressLevel = 'lossless' | 'balanced' | 'strong';
 const LOSSY = {
-  balanced: { quality: 0.72, maxSide: 2400 },
+  balanced: { quality: 0.7, maxSide: 2000 },
   strong: { quality: 0.5, maxSide: 1400 },
 } as const;
 

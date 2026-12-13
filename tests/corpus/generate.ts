@@ -40,11 +40,11 @@ async function textDoc(pages: number, label = 'panna corpus') {
 }
 
 /** Render HTML to an image with Chromium. */
-async function shot(page: Page, html: string, w: number, h: number, type: 'png' | 'jpeg' = 'png') {
+async function shot(page: Page, html: string, w: number, h: number, type: 'png' | 'jpeg' = 'png', quality = 85) {
   await page.setViewportSize({ width: w, height: h });
   await page.setContent(`<style>*{margin:0}body{width:${w}px;height:${h}px;overflow:hidden}</style>${html}`);
   await page.evaluate(() => document.fonts.ready);
-  return new Uint8Array(await page.screenshot({ type, ...(type === 'jpeg' ? { quality: 85 } : {}) }));
+  return new Uint8Array(await page.screenshot({ type, ...(type === 'jpeg' ? { quality } : {}) }));
 }
 
 /** Insert an EXIF APP1 segment with just an Orientation tag after the JPEG's SOI marker. */
@@ -65,12 +65,13 @@ const SCAN_TEXT = {
 
 async function scanned(page: Page, lang: keyof typeof SCAN_TEXT) {
   const font = lang === 'guj' ? 'Noto Sans Gujarati' : lang === 'hin' ? 'Noto Sans Devanagari' : 'Noto Sans, sans-serif';
-  // 150 dpi A4 page, slightly rotated like a real scan, with paper noise
-  const html = `<div style="width:1240px;height:1754px;background:#f4f1ea;position:relative">
-    <div style="position:absolute;left:150px;top:220px;transform:rotate(1.5deg);transform-origin:0 0;font:500 64px '${font}';color:#1a1a1a;line-height:1.9">
+  // 300 dpi A4 page like a phone scanner app makes: paper texture, slight skew, jpeg quality 92
+  const html = `<div style="width:2480px;height:3508px;background:#f4f1ea;position:relative">
+    <svg width="2480" height="3508" style="position:absolute;inset:0;opacity:.35"><filter id="n"><feTurbulence type="fractalNoise" baseFrequency=".8" numOctaves="3" seed="7"/></filter><rect width="100%" height="100%" filter="url(#n)"/></svg>
+    <div style="position:absolute;left:300px;top:440px;transform:rotate(1.5deg);transform-origin:0 0;font:500 128px '${font}';color:#1a1a1a;line-height:1.9">
       ${SCAN_TEXT[lang].map((l) => `<div>${l}</div>`).join('')}
     </div></div>`;
-  const jpg = await shot(page, html, 1240, 1754, 'jpeg');
+  const jpg = await shot(page, html, 2480, 3508, 'jpeg', 92);
   const doc = await PDFDocument.create();
   const img = await doc.embedJpg(jpg);
   doc.addPage(A4).drawImage(img, { x: 0, y: 0, width: A4[0], height: A4[1] });

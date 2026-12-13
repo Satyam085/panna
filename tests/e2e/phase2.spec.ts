@@ -1,8 +1,10 @@
 // Phase 2 tools, each checked on its real output.
+import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
+import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
 import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream } from 'pdf-lib';
-import { downloadResult, loadPdf, openTool, pdfText, processAndWait } from './helpers.ts';
+import { CORPUS, downloadResult, loadPdf, openTool, pdfText, processAndWait } from './helpers.ts';
 
 test('protect: aes-256, opens only with the password @mobile', async ({ page }) => {
   await openTool(page, 'protect', ['simple.pdf']);
@@ -156,4 +158,40 @@ test('redact (agpl pack): covered text is removed from the file, the rest stays'
   expect(text[0]).not.toContain('panna corpus page 1');
   expect(text[0]).not.toContain('quick brown fox');
   expect(text[1]).toContain('panna corpus page 2');
+});
+
+test('phase 2 acceptance: recommended compress cuts the scanned sample by ≥ 60%', async ({ page }) => {
+  await openTool(page, 'compress', ['scanned-eng.pdf']);
+  await page.getByText('recommended', { exact: true }).click();
+  await processAndWait(page);
+  const { bytes } = await downloadResult(page);
+  const before = readFileSync(join(CORPUS, 'scanned-eng.pdf')).length;
+  console.log(`scanned-eng.pdf: ${before} → ${bytes.length} bytes (${Math.round((1 - bytes.length / before) * 100)}% smaller)`);
+  expect(bytes.length).toBeLessThanOrEqual(before * 0.4);
+  expect((await loadPdf(bytes)).getPageCount()).toBe((await loadPdf(readFileSync(join(CORPUS, 'scanned-eng.pdf')))).getPageCount());
+});
+
+test('phase 2 acceptance: protected output carries the chosen permissions (poppler)', async ({ page }, info) => {
+  test.skip(spawnSync('pdfinfo', ['-v']).error !== undefined, 'poppler not installed');
+  await openTool(page, 'protect', ['simple.pdf']);
+  await page.getByLabel('password to open it').fill('s3cret!');
+  await page.getByLabel('same password again').fill('s3cret!');
+  await processAndWait(page);
+  const path = info.outputPath('protected.pdf');
+  writeFileSync(path, (await downloadResult(page)).bytes);
+  const out = spawnSync('pdfinfo', ['-upw', 's3cret!', path], { encoding: 'utf8' }).stdout;
+  expect(out).toMatch(/Encrypted:\s+yes \(print:yes copy:no change:no addNotes:no algorithm:AES-256\)/);
+  expect(spawnSync('pdfinfo', [path], { encoding: 'utf8' }).stderr).toMatch(/Incorrect password/);
+});
+
+test('phase 2 acceptance: redacted text is gone for poppler too', async ({ page }, info) => {
+  test.skip(spawnSync('pdftotext', ['-v']).error !== undefined, 'poppler not installed');
+  await openTool(page, 'redact', ['simple.pdf']);
+  await page.getByRole('button', { name: 'whole page' }).click();
+  await processAndWait(page);
+  const path = info.outputPath('redacted.pdf');
+  writeFileSync(path, (await downloadResult(page)).bytes);
+  const text = spawnSync('pdftotext', ['-f', '1', '-l', '1', path, '-'], { encoding: 'utf8' }).stdout;
+  expect(text.trim()).toBe('');
+  expect(spawnSync('pdftotext', ['-f', '2', '-l', '2', path, '-'], { encoding: 'utf8' }).stdout).toContain('panna corpus page 2');
 });
