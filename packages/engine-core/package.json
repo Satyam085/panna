@@ -1,0 +1,18 @@
+{
+  "name": "@panna/engine-core",
+  "version": "0.0.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "exports": {
+    ".": "./src/index.ts",
+    "./worker": "./src/worker.ts"
+  },
+  "dependencies": {
+    "@panna/tool-sdk": "workspace:*",
+    "comlink": "^4.4.2",
+    "fflate": "^0.8.4",
+    "pdf-lib": "npm:@cantoo/pdf-lib@^2.11.1",
+    "pdfjs-dist": "^6.5.438"
+  }
+}
