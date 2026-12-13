@@ -17,6 +17,17 @@ const noMupdfWasmAsset = (): Plugin => ({
   transform: (code, id) => (id.includes('mupdf-wasm.js') ? code.replace('new URL("mupdf-wasm.wasm",import.meta.url).href', '""') : null),
 });
 
+// ponytail: the Emscripten builds of mupdf and tesseract import node builtins on code paths that only
+// run under node. In a worker those never run, so give them an empty module instead of Vite's
+// browser-external stub, which warns about each one on every build.
+const NODE_ONLY = /^(node:)?(fs|path|crypto|module)$/;
+const noNodeBuiltins = (): Plugin => ({
+  name: 'panna:no-node-builtins',
+  enforce: 'pre',
+  resolveId: (id) => (NODE_ONLY.test(id) ? '\0node-only' : null),
+  load: (id) => (id === '\0node-only' ? 'export default {};' : null),
+});
+
 export default defineConfig({
   plugins: [
     noMupdfWasmAsset(),
@@ -36,7 +47,7 @@ export default defineConfig({
       devOptions: { enabled: false },
     }),
   ],
-  worker: { format: 'es', plugins: () => [noMupdfWasmAsset()] },
+  worker: { format: 'es', plugins: () => [noMupdfWasmAsset(), noNodeBuiltins()] },
   build: { target: 'es2023', sourcemap: false, assetsInlineLimit: 0, chunkSizeWarningLimit: 1500 },
   server: { headers: isolation },
   preview: { headers: isolation },
