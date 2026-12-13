@@ -2,6 +2,7 @@
 import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { expect, test } from '@playwright/test';
+import { PDFDocument } from 'pdf-lib';
 import { corpus, downloadResult, pdfText, unzip } from './helpers.ts';
 
 test.beforeEach(async ({ page }) => {
@@ -81,4 +82,29 @@ test('workflow builder: steps in the wrong order are refused, then it runs', asy
   expect(file).toBe('simple_page-numbers.pdf');
   const text = await pdfText(bytes);
   expect(text[0]).toMatch(/\b1\b/);
+});
+
+test('scan cleanup preset: searchable and smaller, blank pages found on their own', async ({ page }, info) => {
+  test.setTimeout(120_000);
+  const doc = await PDFDocument.create();
+  for (const t of ['first', '', 'third']) {
+    const p = doc.addPage([595, 842]);
+    if (t) p.drawText(`${t} page with some words on it`, { x: 60, y: 760, size: 22 });
+  }
+  const withBlank = info.outputPath('blank-pages.pdf');
+  writeFileSync(withBlank, await doc.save());
+  await page.goto('/workflows/preset-scan-cleanup');
+  await page.getByLabel('add a step').selectOption('remove-blank');
+  const chooser = page.waitForEvent('filechooser');
+  await page.getByRole('button', { name: /pick files/ }).click();
+  await (await chooser).setFiles([...corpus('scanned-eng.pdf'), withBlank]);
+  await page.getByRole('button', { name: 'run on 2 files' }).click();
+  await expect(page.getByRole('heading', { name: /^done\. 2 files$/ })).toBeVisible({ timeout: 100_000 });
+  const scanned = await downloadResult(page, /download scanned-eng_clean\.pdf/);
+  expect(scanned.bytes.length).toBeLessThan(readFileSync(corpus('scanned-eng.pdf')[0] as string).length * 0.4);
+  expect((await pdfText(scanned.bytes)).join(' ').replace(/\s+/g, ' ')).toMatch(/Invoice number 4471/);
+  const blanks = await downloadResult(page, /download blank-pages_clean\.pdf/);
+  const pages = await pdfText(blanks.bytes);
+  expect(pages).toHaveLength(2);
+  expect(pages[1]).toContain('third');
 });

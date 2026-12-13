@@ -84,11 +84,14 @@ export default defineTool<Opts>('remove-blank', {
   },
   async run([f], o, ctx) {
     if (!f) return [];
-    const drop = new Set(o.selected);
+    const core = await ctx.engines.get('core');
+    // nothing picked only happens in a workflow (the page refuses it): find the blank pages here
+    const picked = o.selected.length ? o.selected : blanks(await core.inkCoverage(f.id, (p: number) => ctx.progress(p / 2)), o.threshold);
+    if (picked.length >= (f.pageCount ?? 0)) throw new Error('every page looks blank, so nothing was removed');
+    const drop = new Set(picked);
     const pages: PageSpec[] = Array.from({ length: f.pageCount ?? 0 }, (_, index) => ({ file: f.id, index })).filter(
       (p) => !drop.has(p.index),
     );
-    const core = await ctx.engines.get('core');
     const out = await core.assemble(pages, ctx.progress);
     return [makeRef(out, outName(f, 'no-blanks'), 'application/pdf', f.id)];
   },
