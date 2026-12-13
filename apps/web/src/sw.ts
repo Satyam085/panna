@@ -108,7 +108,7 @@ async function shareTarget(req: Request) {
         `/shared/${crypto.randomUUID()}`,
         new Response(v, { headers: { 'content-type': v.type || 'application/octet-stream', 'x-name': encodeURIComponent(v.name) } }),
       );
-  return Response.redirect('/?shared=1', 303);
+  return Response.redirect('/workspace?shared=1', 303);
 }
 
 self.addEventListener('fetch', (e) => {

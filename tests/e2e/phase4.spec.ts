@@ -108,3 +108,29 @@ test('scan cleanup preset: searchable and smaller, blank pages found on their ow
   expect(pages).toHaveLength(2);
   expect(pages[1]).toContain('third');
 });
+
+test('a pdf shared from another app opens in panna @mobile', async ({ page }) => {
+  await page.goto('/');
+  await page
+    .waitForFunction(() => navigator.serviceWorker.controller !== null, null, { timeout: 30_000 })
+    .catch(async () => {
+      await page.reload();
+      await page.waitForFunction(() => navigator.serviceWorker.controller !== null);
+    });
+  // what Android does for a share target: a multipart POST navigation to the manifest's action
+  await page.evaluate(() => {
+    const form = Object.assign(document.createElement('form'), { method: 'post', action: '/share-target', enctype: 'multipart/form-data' });
+    form.append(Object.assign(document.createElement('input'), { type: 'file', name: 'files', multiple: true }));
+    document.body.append(form);
+  });
+  await page.setInputFiles('form[action="/share-target"] input', corpus('simple.pdf'));
+  await page.evaluate(() => (document.querySelector('form[action="/share-target"]') as HTMLFormElement).submit());
+  await expect(page).toHaveURL(/\/workspace$/);
+  await expect(page.getByRole('heading', { name: 'workspace', level: 1 })).toBeVisible();
+  await expect(page.locator('.pn-file-name', { hasText: 'simple.pdf' })).toHaveCount(1);
+  // straight on to a tool from there
+  await page.getByLabel('open simple.pdf in a tool').selectOption('compress');
+  await expect(page).toHaveURL(/\/compress\?f=/);
+  await expect(page.getByRole('button', { name: 'process' })).toBeEnabled();
+  expect(await page.evaluate(async () => (await caches.open('panna-share')).keys().then((k) => k.length))).toBe(0);
+});

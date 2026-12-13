@@ -17,7 +17,7 @@
   ],
   "file_handlers": [
     {
-      "action": "/",
+      "action": "/workspace",
       "accept": {
         "application/pdf": [".pdf"],
         "image/jpeg": [".jpg", ".jpeg"],
