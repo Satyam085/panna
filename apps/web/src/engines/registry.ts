@@ -4,6 +4,7 @@
 //   aborting a job terminates its worker, which is the only reliable way to stop WASM
 // - any worker idle for 60 s is terminated to free memory
 // - the first use of an engine with a download (qpdf, ocr, …) shows a progress toast
+import type { AgplApi } from '@panna/engine-agpl';
 import type { CoreApi } from '@panna/engine-core';
 import type { EngineApis, EngineId, EngineRegistry } from '@panna/tool-sdk';
 import { formatBytes, packBytes } from '@panna/tool-sdk';
@@ -15,15 +16,17 @@ import { manifest } from './manifest.ts';
 declare module '@panna/tool-sdk' {
   interface EngineApis {
     core: Comlink.Remote<CoreApi>;
+    agpl: Comlink.Remote<AgplApi>;
   }
 }
 
 const SPAWN: Partial<Record<EngineId, () => Worker>> = {
   core: () => new Worker(new URL('./workers/core.ts', import.meta.url), { type: 'module', name: 'panna-core' }),
+  agpl: () => new Worker(new URL('./workers/agpl.ts', import.meta.url), { type: 'module', name: 'panna-agpl' }),
 };
 
 /** Packs that must be on the device before the engine starts (core loads its data lazily). */
-const PACKS: Partial<Record<EngineId, string[]>> = {};
+const PACKS: Partial<Record<EngineId, string[]>> = { agpl: ['agpl'] };
 
 export const POOL_MAX = Math.max(2, Math.min(4, (navigator.hardwareConcurrency || 2) - 1));
 const IDLE_MS = 60_000;

@@ -138,3 +138,22 @@ test('inspector: flags scripts and exports a report', async ({ page }) => {
   expect(text).toContain('javascript: yes');
   expect(text).toContain('attachments: yes');
 });
+
+test('redact (agpl pack): covered text is removed from the file, the rest stays', async ({ page }) => {
+  await openTool(page, 'redact', ['simple.pdf']);
+  const layer = page.locator('.pn-redactor');
+  await expect(layer.locator('xpath=..').locator('img')).toBeVisible();
+  const b = (await layer.boundingBox()) as { x: number; y: number; width: number; height: number };
+  // the heading and first line of page 1 sit in the top fifth
+  await page.mouse.move(b.x + b.width * 0.03, b.y + b.height * 0.02);
+  await page.mouse.down();
+  await page.mouse.move(b.x + b.width * 0.97, b.y + b.height * 0.2, { steps: 5 });
+  await page.mouse.up();
+  await expect(page.getByText(/1 box on 1 page/)).toBeVisible();
+  await processAndWait(page); // first use downloads and verifies the agpl pack
+  const text = await pdfText((await downloadResult(page)).bytes);
+  expect(text).toHaveLength(3);
+  expect(text[0]).not.toContain('panna corpus page 1');
+  expect(text[0]).not.toContain('quick brown fox');
+  expect(text[1]).toContain('panna corpus page 2');
+});

@@ -7,5 +7,10 @@
   "exports": {
     ".": "./src/index.ts",
     "./worker": "./src/worker.ts"
+  },
+  "dependencies": {
+    "mupdf": "1.28.6",
+    "@panna/tool-sdk": "workspace:*",
+    "comlink": "^4.4.2"
   }
 }

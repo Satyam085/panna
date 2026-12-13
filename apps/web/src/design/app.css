@@ -1487,3 +1487,32 @@ h1[tabindex="-1"]:focus {
 .pn-placed > .pn-handle {
   transform: none; /* sit outside the corner so it never covers the text it resizes */
 }
+
+/* ---------- redaction boxes ---------- */
+.pn-redactor {
+  cursor: crosshair;
+  touch-action: none;
+}
+.pn-redbox {
+  position: absolute;
+  background: rgba(13, 13, 13, 0.82);
+  outline: 1px solid var(--cat);
+}
+.pn-redbox-del {
+  position: absolute;
+  top: -11px;
+  right: -11px;
+  display: grid;
+  place-items: center;
+  width: 22px;
+  height: 22px;
+  padding: 0;
+  border: 0;
+  background: var(--cat);
+  color: #0d0d0d;
+  cursor: pointer;
+}
+.pn-redbox-del:focus-visible {
+  outline: 2px solid var(--np-focus);
+  outline-offset: 2px;
+}

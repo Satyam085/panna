@@ -1,6 +1,6 @@
 # dependencies
 
-Every dependency, with its licence and the reason it is here. Core stays MIT/Apache/BSD/ISC/OFL. AGPL engines may only live in `packages/engine-agpl/` as a separately loaded, optional pack (none are added yet). The in-app list at `/about` is generated from the installed packages by `tools/gen-licenses.ts` at build time.
+Every dependency, with its licence and the reason it is here. Core stays MIT/Apache/BSD/ISC/OFL. AGPL engines may only live in `packages/engine-agpl/` as a separately loaded, optional pack; MuPDF is the one there now. qpdf was planned but isn't needed: pdf-lib covers its jobs. The in-app list at `/about` is generated from the installed packages by `tools/gen-licenses.ts` at build time.
 
 ## shipped to the browser
 
@@ -19,6 +19,7 @@ Every dependency, with its licence and the reason it is here. Core stays MIT/Apa
 | @fontsource/playfair-display | OFL-1.1 | display serif for headlines (stand-in for Cirka) |
 | @fontsource/jetbrains-mono | OFL-1.1 | numbers, sizes, shortcuts |
 | @fontsource/great-vibes, dancing-script, caveat | OFL-1.1 | typed-signature styles (Latin) |
+| mupdf (optional `agpl` pack) | AGPL-3.0-or-later | true redaction (text, images and vector art under a box are removed). Lives only in `packages/engine-agpl`, runs in its own worker, and its 9.9 MB WASM downloads as a separate verified engine pack |
 | NeoPOP design language (adapted) | Apache-2.0 | colour values, type scale, component geometry and edge-colour rule from CRED's neopop-web/-android, rewritten as plain CSS. Unofficial; no CRED branding |
 
 ## build and test only

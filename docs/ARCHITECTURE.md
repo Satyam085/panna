@@ -14,7 +14,8 @@ apps/web/                 the PWA (React 19, TanStack Router, Zustand)
   public/_headers         CSP, COOP/COEP, cache rules (Cloudflare Pages)
 packages/tool-sdk/        shared types (Tool, FileRef, engine manifest), page ranges, geometry, OPFS helpers
 packages/engine-core/     worker: pdf-lib (@cantoo fork) for writing, pdf.js for reading/rendering
-packages/engine-*/        later packs (qpdf, ocr, scan, office); engine-agpl is optional and loaded separately
+packages/engine-agpl/     optional AGPL pack: MuPDF worker (redaction); its WASM is the `agpl` engine pack
+packages/engine-*/        later packs (ocr, scan, office)
 tools/                    build scripts: chunk-assets, gen-licenses, verify-offline-manifest, serve-dist, make-icons
 tests/                    corpus generator, unit (Vitest), e2e (Playwright)
 ```
@@ -61,7 +62,12 @@ tests/                    corpus generator, unit (Vitest), e2e (Playwright)
 - Mobile first (360 px). Keyboard: Ctrl+K palette, Ctrl+O open, Ctrl+Enter process, and in organize Del/R/Ctrl+D/Alt+arrows/Ctrl+Z. Shortcut hints are hidden on touch-only devices.
 - Native `<dialog>` for modals and sheets (focus trap, Esc, light dismiss). `aria-live` announces progress, results and reorders. Focus moves to the page heading on navigation. Reduced motion is respected.
 
+## the AGPL pack
+
+`packages/engine-agpl` is the only AGPL code. It is a separate worker (`engines/workers/agpl.ts`, its own 43 KB chunk) that the registry spawns only for tools declaring `engines: ['agpl']`. Before it starts, the registry makes sure the `agpl` pack is cached and verified, with a progress toast. MuPDF's WASM is instantiated from the cached response through Emscripten's `instantiateWasm` hook, and a small Vite plugin stops the bundle from also emitting the 10 MB file. The About page carries the AGPL notice and source pointers.
+
 ## deviations from the plan
+- **No qpdf pack.** pdf-lib (@cantoo) handles AES-256 encryption and decryption, and its object-by-object parser repairs broken xref tables. Unreachable objects are dropped on re-save, which also keeps a stale xref stream from carrying `/Encrypt` into an unlocked file.
 - **One dynamic route** `/$toolId` instead of a file per tool: tools are still code-split through `registry.ts`'s lazy `load()`.
 - **Global `pn-` classes** in `app.css` instead of CSS Modules: the NeoPOP foundation is global anyway, and the whole file is 40 KB raw.
 - **Custom service worker** instead of Workbox runtime routes: the engine verify/install protocol needed full control. vite-plugin-pwa still injects the precache list.

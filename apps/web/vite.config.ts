@@ -1,6 +1,6 @@
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import react from '@vitejs/plugin-react';
-import { defineConfig } from 'vite';
+import { defineConfig, type Plugin } from 'vite';
 import { VitePWA } from 'vite-plugin-pwa';
 
 // Same isolation headers as public/_headers, so dev/preview behave like Cloudflare Pages.
@@ -9,8 +9,17 @@ const isolation = {
   'Cross-Origin-Embedder-Policy': 'require-corp',
 };
 
+// ponytail: mupdf's 10 MB wasm comes from the verified `agpl` engine pack (instantiateWasm);
+// this stops Vite from also emitting it as a bundle asset through mupdf's fallback URL.
+const noMupdfWasmAsset = (): Plugin => ({
+  name: 'panna:no-mupdf-wasm-asset',
+  enforce: 'pre',
+  transform: (code, id) => (id.includes('mupdf-wasm.js') ? code.replace('new URL("mupdf-wasm.wasm",import.meta.url).href', '""') : null),
+});
+
 export default defineConfig({
   plugins: [
+    noMupdfWasmAsset(),
     tanstackRouter({ target: 'react', autoCodeSplitting: true, quoteStyle: 'single' }),
     react(),
     VitePWA({
@@ -27,7 +36,7 @@ export default defineConfig({
       devOptions: { enabled: false },
     }),
   ],
-  worker: { format: 'es' },
+  worker: { format: 'es', plugins: () => [noMupdfWasmAsset()] },
   build: { target: 'es2023', sourcemap: false, assetsInlineLimit: 0, chunkSizeWarningLimit: 1500 },
   server: { headers: isolation },
   preview: { headers: isolation },

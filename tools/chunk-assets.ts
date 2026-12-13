@@ -46,6 +46,14 @@ export const PACKS: PackSpec[] = [
       { src: 'wasm', dir: true, filter: (n) => /^(jbig2|openjpeg|qcms_bg)\.wasm$|^LICENSE_(?!.*QUICKJS)/.test(n) },
     ],
   },
+  {
+    // optional AGPL pack (plan rule 7): only packages/engine-agpl loads it
+    id: 'agpl',
+    label: 'redaction (mupdf, agpl)',
+    from: 'packages/engine-agpl',
+    dep: 'mupdf',
+    entries: [{ src: 'dist/mupdf-wasm.wasm' }],
+  },
 ];
 
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');

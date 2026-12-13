@@ -15,6 +15,14 @@ function About() {
           panna is a static web app: every tool runs in your browser, in web workers, with the libraries below. none of them phone home.
         </p>
       </header>
+      <p className="np-body">
+        the optional redaction engine is{' '}
+        <a className="np-link" href="https://github.com/ArtifexSoftware/mupdf.js" rel="noreferrer">
+          mupdf.js
+        </a>{' '}
+        1.28.6 by artifex, under the agpl-3.0. it runs in its own worker and only downloads when you redact. its complete source, and the
+        source of panna’s worker around it (<span className="mono">packages/engine-agpl</span>), is available under the same licence.
+      </p>
       <table className="pn-table">
         <caption className="vh">open-source licenses</caption>
         <thead>

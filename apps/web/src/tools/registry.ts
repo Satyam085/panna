@@ -61,6 +61,11 @@ export const TOOLS: ToolEntry[] = [
   t('bates', 'bates numbering', 'edit', 'legal page ids, across files', () => import('./bates.tsx'), ['legal', 'numbering', 'exhibit']),
   t('protect', 'protect', 'security', 'lock it with a password (aes-256)', () => import('./protect.tsx'), ['password', 'encrypt', 'lock']),
   t('unlock', 'unlock', 'security', 'remove a password you know', () => import('./unlock.tsx'), ['decrypt', 'password', 'restrictions']),
+  t('redact', 'redact', 'security', 'remove text and images for real, then black out', () => import('./redact.tsx'), [
+    'blackout',
+    'censor',
+    'hide',
+  ]),
   t('inspector', 'inspector', 'security', 'fonts, images, scripts and metadata at a glance', () => import('./inspector.tsx'), [
     'info',
     'properties',
