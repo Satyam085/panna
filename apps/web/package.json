@@ -1,0 +1,38 @@
+{
+  "name": "@panna/web",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "license": "MIT",
+  "scripts": {
+    "engines": "node ../../tools/chunk-assets.ts && node ../../tools/gen-licenses.ts",
+    "dev": "pnpm engines && vite",
+    "build": "pnpm engines && vite build && node ../../tools/verify-offline-manifest.ts dist",
+    "preview": "node ../../tools/serve-dist.ts dist"
+  },
+  "dependencies": {
+    "@fontsource-variable/outfit": "^5.3.1",
+    "@fontsource/caveat": "^5.3.1",
+    "@fontsource/dancing-script": "^5.3.1",
+    "@fontsource/great-vibes": "^5.3.1",
+    "@fontsource/jetbrains-mono": "^5.3.1",
+    "@fontsource/playfair-display": "^5.3.1",
+    "@panna/engine-core": "workspace:*",
+    "@panna/tool-sdk": "workspace:*",
+    "@tanstack/react-router": "^1.171.0",
+    "comlink": "^4.4.2",
+    "fflate": "^0.8.4",
+    "idb": "^8.0.4",
+    "react": "^19.3.1",
+    "react-dom": "^19.3.1",
+    "zustand": "^5.1.0"
+  },
+  "devDependencies": {
+    "@tanstack/router-plugin": "^1.170.1",
+    "@types/react": "^19.3.3",
+    "@types/react-dom": "^19.3.0",
+    "@vitejs/plugin-react": "^6.3.1",
+    "vite": "^8.4.2",
+    "vite-plugin-pwa": "^2.0.0"
+  }
+}

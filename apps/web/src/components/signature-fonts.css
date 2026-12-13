@@ -1,0 +1,16 @@
+/* typed-signature faces (OFL-1.1, self-hosted, woff2 only); loaded with the sign tool */
+@font-face {
+  font-family: "Great Vibes";
+  font-display: block;
+  src: url("../../node_modules/@fontsource/great-vibes/files/great-vibes-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Dancing Script";
+  font-display: block;
+  src: url("../../node_modules/@fontsource/dancing-script/files/dancing-script-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "Caveat";
+  font-display: block;
+  src: url("../../node_modules/@fontsource/caveat/files/caveat-latin-400-normal.woff2") format("woff2");
+}

@@ -1,0 +1,248 @@
+/* neopop.css: NeoPOP foundation (unofficial).
+   Adapted from NeoPOP by CRED, https://github.com/CRED-CLUB/neopop-web
+   Copyright 2022 Dreamplug Technologies Private Limited, Apache-2.0.
+   Modified by Satyam Singh, 2026 (plain-CSS rewrite, a11y, presets). Apache-2.0.
+   Fonts: self-host licensed Gilroy + Cirka, or use the free stand-ins:
+   @import url("https://fonts.googleapis.com/css2?family=Outfit:wght@400;500;600;700;800&family=Playfair+Display:wght@700&display=swap"); */
+
+:root {
+  --np-black: #0d0d0d; --np-white: #ffffff;
+  --np-red: #ee4d37; --np-yellow: #f08d32; --np-blue: #144cc7; --np-green: #06c270;
+  /* neutrals (lib names: popWhite 500..100, popBlack 100..500) */
+  --np-n-0: #ffffff; --np-n-50: #fbfbfb; --np-n-100: #efefef; --np-n-200: #e0e0e0; --np-n-300: #d2d2d2;
+  --np-n-500: #8a8a8a; --np-n-800: #3d3d3d; --np-n-900: #161616; --np-n-950: #121212; --np-n-1000: #0d0d0d;
+  /* accents 100..800 (500 is the "pop" shade) */
+  --np-poli-purple-100:#e8dfff; --np-poli-purple-200:#d2c2ff; --np-poli-purple-300:#b49aff; --np-poli-purple-400:#9772ff; --np-poli-purple-500:#6a35ff; --np-poli-purple-600:#4a25b3; --np-poli-purple-700:#351a80; --np-poli-purple-800:#20104d;
+  --np-orange-sunshine-100:#ffefe6; --np-orange-sunshine-200:#ffdbc7; --np-orange-sunshine-300:#ffc3a2; --np-orange-sunshine-400:#ffab7c; --np-orange-sunshine-500:#ff8744; --np-orange-sunshine-600:#b35f30; --np-orange-sunshine-700:#804322; --np-orange-sunshine-800:#4d2914;
+  --np-park-green-100:#ddfff1; --np-park-green-200:#c4ffe6; --np-park-green-300:#9dffd6; --np-park-green-400:#76ffc6; --np-park-green-500:#3bffad; --np-park-green-600:#29b379; --np-park-green-700:#1e8057; --np-park-green-800:#124d34;
+  --np-pink-pong-100:#ffe1e9; --np-pink-pong-200:#ffc6d4; --np-pink-pong-300:#ffa0b7; --np-pink-pong-400:#ff7b9a; --np-pink-pong-500:#ff426f; --np-pink-pong-600:#b32e4e; --np-pink-pong-700:#802138; --np-pink-pong-800:#4d1421;
+  --np-mannna-100:#fff8e5; --np-mannna-200:#ffefc7; --np-mannna-300:#ffe5a2; --np-mannna-400:#ffdb7d; --np-mannna-500:#ffcb45; --np-mannna-600:#b38e30; --np-mannna-700:#806623; --np-mannna-800:#4d3d15;
+  --np-neo-paccha-100:#fbffe6; --np-neo-paccha-200:#f7ffc6; --np-neo-paccha-300:#f2ff9f; --np-neo-paccha-400:#edfe79; --np-neo-paccha-500:#e5fe40; --np-neo-paccha-600:#a0b22d; --np-neo-paccha-700:#727f20; --np-neo-paccha-800:#454c13;
+  --np-yoyo-100:#f4e5ff; --np-yoyo-200:#e5c5ff; --np-yoyo-300:#d59fff; --np-yoyo-400:#c379ff; --np-yoyo-500:#aa3fff; --np-yoyo-600:#772cb3; --np-yoyo-700:#552080; --np-yoyo-800:#33134d;
+  /* status scales 100..500 */
+  --np-error-100:#fce2dd; --np-error-200:#f6a69b; --np-error-300:#f47564; --np-error-400:#f05e4b; --np-error-500:#ee4d37;
+  --np-warning-100:#fbddc2; --np-warning-200:#f8c699; --np-warning-300:#f5ac6a; --np-warning-400:#f29947; --np-warning-500:#f08d32;
+  --np-info-100:#c2d0f2; --np-info-200:#89a5e3; --np-info-300:#3f6fd9; --np-info-400:#2c5ecd; --np-info-500:#144cc7;
+  --np-success-100:#e6f9f1; --np-success-200:#83e0b8; --np-success-300:#4fe3a3; --np-success-400:#1fc87f; --np-success-500:#06c270;
+
+  --np-depth: 3px;
+  --np-press: 120ms ease-in-out;
+  --np-font-sans: "Gilroy", "Outfit", "Urbanist", system-ui, sans-serif;
+  --np-font-serif: "Cirka", "Playfair Display", "DM Serif Display", Georgia, serif;
+}
+
+/* ---------- themes (dark is the default) ---------- */
+:root, [data-np-theme="dark"] {
+  --np-bg: #0d0d0d; --np-surface: #121212; --np-hairline: rgba(255,255,255,.1);
+  --np-text-1: rgba(255,255,255,.9); /* headings */
+  --np-text-2: rgba(255,255,255,.7); /* sub-headings */
+  --np-text-3: rgba(255,255,255,.5); /* body, labels */
+  --np-text-4: rgba(255,255,255,.3); /* placeholder / disabled ONLY */
+  --np-line: #3d3d3d; --np-focus: #ffffff;
+  --np-ctl-ink: #ffffff; --np-ctl-bg: #0d0d0d; --np-plunk-t: #3d3d3d; --np-plunk-l: #8a8a8a;
+  --np-tgl-off-track: #0a0a0a; --np-tgl-border: #ffffff; --np-tgl-off-knob: #ffffff; --np-tgl-off-knob-border: #0a0a0a; --np-tgl-off-mark: #e0e0e0;
+  --np-tgl-on-track: #b4edd4; --np-tgl-on-knob-border: #b4edd4;
+}
+[data-np-theme="light"] {
+  --np-bg: #ffffff; --np-surface: #fbfbfb; --np-hairline: rgba(13,13,13,.1);
+  --np-text-1: rgba(13,13,13,.9); --np-text-2: rgba(13,13,13,.7);
+  --np-text-3: rgba(13,13,13,.7); /* lib uses .5; .5 black on white is 3.6:1, too low for small text */
+  --np-text-4: rgba(13,13,13,.3);
+  --np-line: #e0e0e0; --np-focus: #0d0d0d;
+  --np-ctl-ink: #0d0d0d; --np-ctl-bg: #ffffff; --np-plunk-t: #e0e0e0; --np-plunk-l: #8a8a8a;
+  --np-tgl-off-track: #ffffff; --np-tgl-border: #0a0a0a; --np-tgl-off-knob: #e0e0e0; --np-tgl-off-knob-border: #ffffff; --np-tgl-off-mark: #ffffff;
+  --np-tgl-on-track: #caffe2; --np-tgl-on-knob-border: #f7f7f7;
+}
+.np-page { background: var(--np-bg); color: var(--np-text-1); font-family: var(--np-font-sans);
+  -webkit-font-smoothing: antialiased; -moz-osx-font-smoothing: grayscale; }
+
+/* ---------- type roles (lib key in comment) ---------- */
+.np-display  { font: 700 36px/45px var(--np-font-serif); letter-spacing: .2px; color: var(--np-text-1); } /* tsh36b */
+.np-title    { font: 700 24px/30px var(--np-font-serif); letter-spacing: .2px; color: var(--np-text-1); } /* tsh24b: page header */
+.np-amount   { font: 800 34px/43px var(--np-font-sans);  letter-spacing: .2px; color: var(--np-text-1); } /* th34eb */
+.np-heading  { font: 800 22px/28px var(--np-font-sans);  letter-spacing: .2px; color: var(--np-text-1); } /* th22eb */
+.np-subhead  { font: 600 16px/20px var(--np-font-sans);  letter-spacing: .4px; color: var(--np-text-2); } /* th16sb */
+.np-card-title { font: 700 14px/18px var(--np-font-sans); letter-spacing: .2px; color: var(--np-text-1); } /* th14b */
+.np-body     { font: 500 14px/21px var(--np-font-sans);  letter-spacing: .4px; color: var(--np-text-3); } /* tb14m */
+.np-body-sm  { font: 500 13px/20px var(--np-font-sans);  letter-spacing: .4px; color: var(--np-text-3); } /* tb13m */
+.np-eyebrow  { font: 700 12px/15px var(--np-font-sans);  letter-spacing: 2px; text-transform: uppercase; color: var(--np-text-3); } /* tc12b */
+.np-label    { font: 700 8px/10px var(--np-font-sans);   letter-spacing: 1px; text-transform: uppercase; color: var(--np-text-3); } /* tc8b */
+
+/* ---------- the pop surface: face + right edge + bottom edge ---------- */
+.np-pop {
+  --np-face: #ffffff; --np-on-face: #0d0d0d; --np-stroke: transparent;
+  --np-edge-r: #e0e0e0; --np-edge-b: #8a8a8a;   /* elevated: right lighter, bottom darker */
+  --np-edge-t: #3d3d3d; --np-edge-l: #8a8a8a;   /* flat: walls revealed on press */
+  --np-sink: 0px;
+  position: relative; display: inline-flex; box-sizing: border-box;
+  padding: 0 var(--np-depth) var(--np-depth) 0;   /* room for the edges */
+  overflow: hidden;                               /* hides edges as they slide away */
+  margin: 0; border: 0; background: transparent; color: inherit; font: inherit; text-align: inherit;
+  text-decoration: none; -webkit-tap-highlight-color: transparent; user-select: none;
+}
+.np-pop > .np-face {
+  position: relative; z-index: 1; flex: 1; display: block; box-sizing: border-box;
+  background: var(--np-face); color: var(--np-on-face);
+  box-shadow: inset 0 0 0 1px var(--np-stroke);
+  transform: translate(var(--np-sink), var(--np-sink));
+  transition: transform var(--np-press);
+}
+.np-pop::before, .np-pop::after {
+  content: ""; position: absolute; transform-origin: 0 0; transition: transform var(--np-press);
+}
+.np-pop::before { /* right edge */
+  top: 0; right: 0; width: var(--np-depth); height: calc(100% - var(--np-depth));
+  background: var(--np-edge-r); transform: translate(var(--np-sink), var(--np-sink)) skewY(45deg);
+}
+.np-pop::after { /* bottom edge */
+  left: 0; bottom: 0; width: calc(100% - var(--np-depth)); height: var(--np-depth);
+  background: var(--np-edge-b); transform: translate(var(--np-sink), var(--np-sink)) skewX(45deg);
+}
+/* press: the face sinks into its own plunk */
+:is(button, a, [role="button"], label).np-pop { cursor: pointer; }
+:is(button, a, [role="button"], label).np-pop:active:not(:disabled):not([aria-disabled="true"]),
+.np-pop.is-pressed { --np-sink: var(--np-depth); }
+
+/* flat kind: no plunk at rest; on press it sinks into the parent, showing a top wall and a left wall */
+.np-pop.np-flat { padding: 0; }
+.np-pop.np-flat::before { top: 0; left: 0; right: auto; width: calc(100% - var(--np-depth)); height: var(--np-depth);
+  background: var(--np-edge-t); transform: skewX(45deg); }
+.np-pop.np-flat::after  { top: 0; left: 0; bottom: auto; width: var(--np-depth); height: calc(100% - var(--np-depth));
+  background: var(--np-edge-l); transform: skewY(45deg); }
+
+/* colour presets: set face, text and edges together */
+.np-c-white { --np-face: #ffffff; --np-on-face: #0d0d0d; --np-edge-r: #e0e0e0; --np-edge-b: #8a8a8a; --np-edge-t: #3d3d3d; --np-edge-l: #8a8a8a; }
+.np-c-black { --np-face: #0d0d0d; --np-on-face: #ffffff; --np-edge-r: #8a8a8a; --np-edge-b: #3d3d3d; --np-edge-t: #3d3d3d; --np-edge-l: #8a8a8a; }
+/* accent faces: edges from the neopop-android HSL rule (section 4); lime is stepped one notch darker so its plunk reads */
+.np-c-lime   { --np-face: #e5fe40; --np-on-face: #0d0d0d; --np-edge-r: #bbd701; --np-edge-b: #8fa401; }
+.np-c-green  { --np-face: #3bffad; --np-on-face: #0d0d0d; --np-edge-r: #08ff98; --np-edge-b: #00d47b; }
+.np-c-purple { --np-face: #6a35ff; --np-on-face: #ffffff; --np-edge-r: #4402ff; --np-edge-b: #3600ce; }
+.np-c-orange { --np-face: #ff8744; --np-on-face: #0d0d0d; --np-edge-r: #ff6611; --np-edge-b: #dd4f00; }
+.np-c-pink   { --np-face: #ff426f; --np-on-face: #0d0d0d; --np-edge-r: #ff0f48; --np-edge-b: #db0034; }
+.np-c-yellow { --np-face: #ffcb45; --np-on-face: #0d0d0d; --np-edge-r: #ffbd12; --np-edge-b: #dea000; }
+.np-c-yoyo   { --np-face: #aa3fff; --np-on-face: #ffffff; --np-edge-r: #930cff; --np-edge-b: #7800d8; }
+.np-stroke-black { --np-stroke: #0d0d0d; }  /* white button on dark page (lib "secondary, dark") */
+.np-stroke-white { --np-stroke: #ffffff; }  /* black button on light page (lib "secondary, light") */
+
+.np-pop:is(:disabled, [aria-disabled="true"]) {
+  --np-face: #8a8a8a; --np-on-face: rgba(255,255,255,.5); --np-edge-r: #b6b6b6; --np-edge-b: #3d3d3d;
+  --np-stroke: transparent; cursor: not-allowed;
+}
+:is(.np-pop, .np-link):focus-visible { outline: 2px solid var(--np-focus); outline-offset: 2px; }
+
+/* ---------- buttons ---------- */
+.np-btn > .np-face { display: flex; align-items: center; justify-content: center; gap: 10px;
+  height: 40px; padding: 0 20px; white-space: nowrap; font: 700 13px/16px var(--np-font-sans); letter-spacing: .2px; }
+.np-btn.np-btn--lg > .np-face { height: 50px; padding: 0 30px; font-size: 14px; line-height: 18px; }
+.np-btn.np-btn--sm > .np-face { height: 30px; padding: 0 25px; font-size: 11px; line-height: 14px; letter-spacing: .4px; }
+.np-btn--block { display: flex; width: 100%; }
+.np-btn svg { flex: none; }
+.np-link { padding: 0; border: 0; border-bottom: 1px solid currentColor; background: none; cursor: pointer;
+  font: 700 13px/16px var(--np-font-sans); letter-spacing: .2px; color: var(--np-text-1); }
+
+/* optional shimmer: one light band sweeps across the face (use on ONE hero CTA at most).
+   The default band is white, for black/accent faces; on a white face set --np-shimmer: rgba(13,13,13,.12) */
+.np-pop.np-shimmer > .np-face {   /* painted as a background layer, so it passes BEHIND the label */
+  background-image: linear-gradient(110deg, transparent 0 40%, var(--np-shimmer, rgba(255,255,255,.55)) 40% 43.5%, transparent 43.5%);
+  background-size: 250% 100%; background-repeat: no-repeat; animation: np-shimmer 3s ease-in-out infinite; }
+@keyframes np-shimmer { 0% { background-position: 100% 0; } 50%, 100% { background-position: 0 0; } }
+
+/* ---------- cards & containers ---------- */
+.np-card { display: flex; width: 100%; }
+.np-card > .np-face { padding: 20px; }
+.np-container { background: var(--np-surface); box-shadow: inset 0 0 0 1px var(--np-hairline); padding: 20px; }
+.np-divider { height: 1px; margin: 0; border: 0; background: var(--np-hairline); }
+
+/* ---------- inputs ---------- */
+.np-field > label { display: block; margin-bottom: 10px; font: 700 8px/10px var(--np-font-sans);
+  letter-spacing: 1px; text-transform: uppercase; color: var(--np-text-3); transition: color .15s ease; }
+.np-field:focus-within > label { color: var(--np-text-1); }
+.np-field.is-error > label { color: var(--np-red); }   /* the label TEXT becomes the error message */
+.np-input { display: block; width: 100%; box-sizing: border-box; margin: 0; padding: 0; border: 0; outline: 0;
+  background: transparent; font: 700 22px/28px var(--np-font-sans); letter-spacing: .2px;
+  color: var(--np-text-1); caret-color: var(--np-blue); }
+.np-input::placeholder { color: var(--np-text-4); }
+.np-search { display: flex; align-items: center; gap: 10px; padding: 11px 15px;
+  background: var(--np-surface); border: 1px solid var(--np-line); }
+.np-search:focus-within { border-color: var(--np-focus); }
+.np-search input { flex: 1; min-width: 0; border: 0; outline: 0; padding: 0; background: transparent;
+  font: 600 13px/16px var(--np-font-sans); letter-spacing: .4px; color: var(--np-text-1); }
+.np-search input::placeholder { color: var(--np-text-4); }
+.np-select { display: inline-flex; align-items: center; gap: 10px; padding: 10px 15px; border: 1px solid var(--np-hairline);
+  background: transparent; color: var(--np-text-3); font: 600 13px/16px var(--np-font-sans); letter-spacing: .4px; cursor: pointer; }
+
+/* ---------- checkbox / radio / toggle (native inputs, visually hidden) ---------- */
+.np-check, .np-radio, .np-toggle { position: relative; display: inline-flex; align-items: center; gap: 15px; cursor: pointer;
+  -webkit-tap-highlight-color: transparent; user-select: none; }
+:is(.np-check, .np-radio, .np-toggle) > input { position: absolute; opacity: 0; width: 1px; height: 1px; margin: 0; }
+:is(.np-check, .np-radio, .np-toggle) > input:focus-visible + span { outline: 2px solid var(--np-focus); outline-offset: 2px; }
+
+.np-check__box { position: relative; flex: none; width: 20px; height: 20px; overflow: hidden; }
+.np-check__box::before, .np-check__box::after { content: ""; position: absolute; left: 0; top: 0; opacity: 0; transform-origin: 0 0; }
+.np-check__box::before { width: 20px; height: var(--np-depth); background: var(--np-plunk-t); transform: skewX(45deg); }
+.np-check__box::after  { width: var(--np-depth); height: 20px; background: var(--np-plunk-l); transform: skewY(45deg); }
+.np-check__mark { position: absolute; inset: 0; z-index: 1; display: grid; place-items: center; box-sizing: border-box;
+  border: 1px solid var(--np-ctl-ink); background: var(--np-ctl-bg); color: var(--np-ctl-bg);
+  transition: transform .15s ease, background-color .15s ease; }
+.np-check__mark svg { opacity: 0; transition: opacity .15s ease; }
+.np-check > input:checked + .np-check__box .np-check__mark { background: var(--np-ctl-ink); }
+.np-check > input:checked + .np-check__box svg { opacity: 1; }
+.np-check:active .np-check__mark { transform: translate(var(--np-depth), var(--np-depth)); }
+.np-check:active .np-check__box::before, .np-check:active .np-check__box::after { opacity: 1; transition: opacity .1s ease .03s; }
+
+.np-radio__dot { position: relative; flex: none; width: 20px; height: 20px; box-sizing: border-box; border-radius: 50%;
+  border: 1px solid var(--np-ctl-ink); background: var(--np-ctl-bg); }
+.np-radio__dot::after { content: ""; position: absolute; left: 50%; top: 50%; width: 7px; height: 7px; border-radius: 50%;
+  transform: translate(-50%, -50%); background: var(--np-ctl-bg); display: none; }
+.np-radio > input:checked + .np-radio__dot { background: var(--np-ctl-ink); }
+.np-radio > input:checked + .np-radio__dot::after { display: block; }
+.np-radio:active > input:not(:checked) + .np-radio__dot { border: 0; background: var(--np-ctl-ink); box-shadow: inset 2px 2px 0 #8a8a8a; }
+/* radio as a selectable option tile */
+.np-option { display: flex; width: 100%; box-sizing: border-box; padding: 15px; border: 1px solid rgba(255,255,255,.1);
+  background: #121212; color: #ffffff; }
+.np-option:has(input:checked) { background: var(--np-poli-purple-500); border-color: #2c5ecd; }
+
+.np-toggle__track { position: relative; flex: none; display: inline-block; width: 40px; height: 22px; box-sizing: border-box;
+  border: 1px solid var(--np-tgl-border); background: var(--np-tgl-off-track); overflow: hidden; transition: background-color .15s ease; }
+.np-toggle__knob { position: absolute; top: 0; left: 0; width: 20px; height: 20px; box-sizing: border-box;
+  background: var(--np-tgl-off-knob); border: 1px solid var(--np-tgl-off-knob-border); transition: transform .15s ease; }
+.np-toggle__knob::after { content: ""; position: absolute; left: 50%; top: 50%; width: 8px; height: 8px;
+  transform: translate(-50%, -50%); background: var(--np-tgl-off-mark); }
+.np-toggle > input:checked + .np-toggle__track { background: var(--np-tgl-on-track); }
+.np-toggle > input:checked + .np-toggle__track .np-toggle__knob { transform: translateX(18px); background: #38b36f; border-color: var(--np-tgl-on-knob-border); }
+.np-toggle > input:checked + .np-toggle__track .np-toggle__knob::after { background: #ffffff; }
+
+/* ---------- tags ---------- */
+.np-tag { display: inline-flex; align-items: center; gap: 5px; padding: 5px 10px 4px;
+  font: 700 8px/10px var(--np-font-sans); letter-spacing: 1px; text-transform: uppercase; color: #fbfbfb; }
+.np-tag--success { background: var(--np-green); } .np-tag--error { background: var(--np-red); }
+.np-tag--warning { background: var(--np-yellow); } .np-tag--info { background: var(--np-blue); }
+[data-np-theme="light"] .np-tag--success { background: #e6f9f1; color: var(--np-green); }
+[data-np-theme="light"] .np-tag--error   { background: #fdedeb; color: var(--np-red); }
+[data-np-theme="light"] .np-tag--warning { background: #fef4eb; color: var(--np-yellow); }
+[data-np-theme="light"] .np-tag--info    { background: #ebf1fe; color: var(--np-blue); }
+.np-tag--text { padding: 0; background: none; font-size: 10px; line-height: 13px; letter-spacing: 2px; } /* tag without a container */
+
+/* ---------- toast ---------- */
+.np-toast { position: fixed; top: 0; left: 0; right: 0; z-index: 1001; display: flex; align-items: flex-start; gap: 15px;
+  margin: 8px; padding: 15px; border-radius: 4px; color: #f8f8f8; animation: np-toast 3s ease-in forwards; }
+.np-toast--full { margin: 0; border-radius: 0; }
+.np-toast--success { background: var(--np-green); } .np-toast--warning { background: var(--np-yellow); } .np-toast--error { background: var(--np-red); }
+.np-toast__title { font: 600 13px/16px var(--np-font-sans); letter-spacing: .4px; }
+.np-toast__body  { font: 400 11px/17px var(--np-font-sans); letter-spacing: .4px; }
+@keyframes np-toast { 0% { transform: translateY(-120%); } 7%, 90% { transform: translateY(0); } 100% { transform: translateY(-120%); } }
+
+/* ---------- bottom sheet: light sheet with a "top-centre" roof ---------- */
+.np-scrim { position: fixed; inset: 0; z-index: 100; background: rgba(13,13,13,.9); }
+.np-sheet { position: fixed; left: 0; right: 0; bottom: 0; z-index: 101; max-height: 90vh; overflow: visible;
+  background: #fbfbfb; color: #0d0d0d; animation: np-sheet-up .3s cubic-bezier(.2,.9,.3,1.05); }
+.np-sheet::before, .np-sheet::after { content: ""; position: absolute; top: -3.5px; height: 4px; width: 55%; background: var(--np-sheet-edge, #c4c4c4); }
+.np-sheet::after  { left: 0;  margin-left: 1.5px;  transform: skewX(-45deg); }
+.np-sheet::before { right: 0; margin-right: 1.5px; transform: skewX(45deg); }
+.np-sheet__notch { position: absolute; top: -18px; left: 50%; width: 60px; height: 2px; background: #8a8a8a; transform: translateX(-50%); }
+.np-sheet__body { max-height: 90vh; overflow: auto; padding: 30px 20px; }
+@keyframes np-sheet-up { from { transform: translateY(100%); } to { transform: translateY(0); } }
+
+@media (prefers-reduced-motion: reduce) {
+  .np-pop > .np-face, .np-pop.np-shimmer > .np-face, .np-pop::before, .np-pop::after, .np-toast, .np-sheet { transition: none; animation: none; }
+}

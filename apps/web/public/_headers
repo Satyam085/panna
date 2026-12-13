@@ -1,0 +1,17 @@
+/*
+  Content-Security-Policy: default-src 'self'; script-src 'self' 'wasm-unsafe-eval'; worker-src 'self' blob:; connect-src 'self'; img-src 'self' blob: data:; style-src 'self' 'unsafe-inline'; object-src 'none'; base-uri 'none'; frame-ancestors 'none'
+  Cross-Origin-Opener-Policy: same-origin
+  Cross-Origin-Embedder-Policy: require-corp
+  Referrer-Policy: no-referrer
+  Permissions-Policy: camera=(self), geolocation=(), microphone=()
+
+/assets/*
+  Cache-Control: public, max-age=31536000, immutable
+/engines/*
+  Cache-Control: public, max-age=31536000, immutable
+/engines/manifest.json
+  ! Cache-Control
+  Cache-Control: no-cache
+/sw.js
+  ! Cache-Control
+  Cache-Control: no-cache

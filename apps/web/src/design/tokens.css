@@ -1,0 +1,117 @@
+/* Panna tokens on top of the NeoPOP foundation (neopop.css). */
+@import "@fontsource-variable/outfit/index.css";
+/* woff2 only: every browser that can run panna's service worker reads woff2, so the
+   .woff fallbacks fontsource ships would only bloat the offline precache */
+@font-face {
+  font-family: "Playfair Display";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/playfair-display/files/playfair-display-latin-700-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 400;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-400-normal.woff2") format("woff2");
+}
+@font-face {
+  font-family: "JetBrains Mono";
+  font-style: normal;
+  font-weight: 700;
+  font-display: swap;
+  src: url("../../node_modules/@fontsource/jetbrains-mono/files/jetbrains-mono-latin-700-normal.woff2") format("woff2");
+}
+
+:root {
+  --np-font-sans: "Outfit Variable", "Outfit", "Urbanist", system-ui, sans-serif;
+  --np-font-serif: "Playfair Display", "DM Serif Display", Georgia, serif;
+  --np-font-mono: "JetBrains Mono", ui-monospace, "SFMono-Regular", Menlo, monospace;
+
+  /* one NeoPOP accent per tool category: face, text on face, right edge, bottom edge
+     (edges from the neopop-android HSL rule; lime stepped one notch darker) */
+  --cat-organize: #6a35ff;
+  --cat-organize-on: #ffffff;
+  --cat-organize-r: #4402ff;
+  --cat-organize-b: #3600ce;
+  --cat-optimize: #3bffad;
+  --cat-optimize-on: #0d0d0d;
+  --cat-optimize-r: #08ff98;
+  --cat-optimize-b: #00d47b;
+  --cat-convert: #ff8744;
+  --cat-convert-on: #0d0d0d;
+  --cat-convert-r: #ff6611;
+  --cat-convert-b: #dd4f00;
+  --cat-edit: #ffcb45;
+  --cat-edit-on: #0d0d0d;
+  --cat-edit-r: #ffbd12;
+  --cat-edit-b: #dea000;
+  --cat-security: #ff426f;
+  --cat-security-on: #0d0d0d;
+  --cat-security-r: #ff0f48;
+  --cat-security-b: #db0034;
+  --cat-smart: #e5fe40;
+  --cat-smart-on: #0d0d0d;
+  --cat-smart-r: #bbd701;
+  --cat-smart-b: #8fa401;
+
+  /* default "category" is white, for screens that aren't about one tool */
+  --cat: #ffffff;
+  --cat-on: #0d0d0d;
+  --cat-r: #e0e0e0;
+  --cat-b: #8a8a8a;
+}
+
+[data-cat="organize"] {
+  --cat: var(--cat-organize);
+  --cat-on: var(--cat-organize-on);
+  --cat-r: var(--cat-organize-r);
+  --cat-b: var(--cat-organize-b);
+}
+[data-cat="optimize"] {
+  --cat: var(--cat-optimize);
+  --cat-on: var(--cat-optimize-on);
+  --cat-r: var(--cat-optimize-r);
+  --cat-b: var(--cat-optimize-b);
+}
+[data-cat="convert"] {
+  --cat: var(--cat-convert);
+  --cat-on: var(--cat-convert-on);
+  --cat-r: var(--cat-convert-r);
+  --cat-b: var(--cat-convert-b);
+}
+[data-cat="edit"] {
+  --cat: var(--cat-edit);
+  --cat-on: var(--cat-edit-on);
+  --cat-r: var(--cat-edit-r);
+  --cat-b: var(--cat-edit-b);
+}
+[data-cat="security"] {
+  --cat: var(--cat-security);
+  --cat-on: var(--cat-security-on);
+  --cat-r: var(--cat-security-r);
+  --cat-b: var(--cat-security-b);
+}
+[data-cat="smart"] {
+  --cat: var(--cat-smart);
+  --cat-on: var(--cat-smart-on);
+  --cat-r: var(--cat-smart-r);
+  --cat-b: var(--cat-smart-b);
+}
+
+/* category-coloured plunk (CTA, progress) */
+.np-c-cat {
+  --np-face: var(--cat);
+  --np-on-face: var(--cat-on);
+  --np-edge-r: var(--cat-r);
+  --np-edge-b: var(--cat-b);
+}
+/* dark tile with category-coloured edges (tool cards) */
+.np-c-tile {
+  --np-face: var(--np-surface);
+  --np-on-face: var(--np-text-1);
+  --np-edge-r: var(--cat-r);
+  --np-edge-b: var(--cat-b);
+  --np-stroke: var(--np-hairline);
+}
