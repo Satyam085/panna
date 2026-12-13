@@ -1,6 +1,5 @@
 // Save outputs: the File System Access save dialog where it exists, else a Blob URL link.
 import { type FileRef, safeFileName } from '@panna/tool-sdk';
-import { zipSync } from 'fflate';
 import { getFile } from './store.ts';
 
 type SavePicker = (o: {
@@ -37,18 +36,4 @@ async function save(blob: Blob, name: string) {
 export async function downloadRef(ref: FileRef) {
   const file = await getFile(ref.id);
   await save(new Blob([file], { type: ref.type }), safeFileName(ref.name));
-}
-
-/** Several outputs → one ZIP (store-only for PDFs/images: they're already compressed). */
-export async function downloadZip(refs: FileRef[], name: string) {
-  const entries: Record<string, Uint8Array> = {};
-  const used = new Set<string>();
-  for (const r of refs) {
-    let n = safeFileName(r.name);
-    for (let i = 2; used.has(n); i++) n = n.replace(/(\.[^.]+)?$/, ` (${i})$1`);
-    used.add(n);
-    entries[n] = new Uint8Array(await (await getFile(r.id)).arrayBuffer());
-  }
-  const zip = zipSync(entries, { level: 0 });
-  await save(new Blob([zip as BlobPart], { type: 'application/zip' }), safeFileName(name));
 }
