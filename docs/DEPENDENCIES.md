@@ -19,6 +19,10 @@ Every dependency, with its licence and the reason it is here. Core stays MIT/Apa
 | @fontsource/playfair-display | OFL-1.1 | display serif for headlines (stand-in for Cirka) |
 | @fontsource/jetbrains-mono | OFL-1.1 | numbers, sizes, shortcuts |
 | @fontsource/great-vibes, dancing-script, caveat | OFL-1.1 | typed-signature styles (Latin) |
+| tesseract.js-core | Apache-2.0 | OCR. Tesseract 5 compiled to WASM; only `tesseract-core-simd-lstm.wasm` ships, as the `ocr` engine pack (the tesseract.js wrapper is not used: it defaults to a CDN) |
+| @tesseract.js-data/eng, guj, hin | MIT (data Apache-2.0) | `best_int` language models, gzipped, in the `ocr` pack; inflated in the worker with `DecompressionStream` |
+| fontkit (+ restructure, dfa, unicode-trie, unicode-properties, brotli, fflate) | MIT | shapes and subsets Noto fonts so text in Gujarati and Hindi can be written into PDFs. Only its WOFF reader and Indic shaper load, lazily, in the core worker |
+| @fontsource/noto-sans-gujarati, @fontsource/noto-sans-devanagari | OFL-1.1 | the fonts embedded (as subsets) for Gujarati and Hindi text; WOFF files, fetched by the worker when needed |
 | mupdf (optional `agpl` pack) | AGPL-3.0-or-later | true redaction (text, images and vector art under a box are removed). Lives only in `packages/engine-agpl`, runs in its own worker, and its 9.9 MB WASM downloads as a separate verified engine pack |
 | NeoPOP design language (adapted) | Apache-2.0 | colour values, type scale, component geometry and edge-colour rule from CRED's neopop-web/-android, rewritten as plain CSS. Unofficial; no CRED branding |
 
@@ -41,3 +45,8 @@ Every dependency, with its licence and the reason it is here. Core stays MIT/Apa
 - **workbox-precaching / workbox-window / workbox-build**: the custom SW does precache, verify and update itself.
 - **@pdf-lib/fontkit**: not needed until Unicode text stamping lands (it will come back for Noto Gujarati/Devanagari).
 - **fflate in the web app**: zipping happens in the worker only.
+
+## planned but not used
+- **qpdf**: pdf-lib covers protect, unlock, repair and lossless compress.
+- **jscanify + OpenCV.js**: a 10 MB pack for page detection. A ~100-line detector in `tool-sdk/scan.ts` does the same corner pick on a brightness region instead.
+- **tesseract.js** (the wrapper): it fetches its core and languages from a CDN by default. panna drives `tesseract.js-core` directly.

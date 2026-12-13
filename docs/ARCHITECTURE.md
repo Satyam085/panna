@@ -15,7 +15,8 @@ apps/web/                 the PWA (React 19, TanStack Router, Zustand)
 packages/tool-sdk/        shared types (Tool, FileRef, engine manifest), page ranges, geometry, OPFS helpers
 packages/engine-core/     worker: pdf-lib (@cantoo fork) for writing, pdf.js for reading/rendering
 packages/engine-agpl/     optional AGPL pack: MuPDF worker (redaction); its WASM is the `agpl` engine pack
-packages/engine-*/        later packs (ocr, scan, office)
+packages/engine-ocr/      OCR worker (Tesseract WASM); its wasm and language data are the `ocr` engine pack
+packages/engine-*/        later packs (office)
 tools/                    build scripts: chunk-assets, gen-licenses, verify-offline-manifest, serve-dist, make-icons
 tests/                    corpus generator, unit (Vitest), e2e (Playwright)
 ```
@@ -61,6 +62,13 @@ tests/                    corpus generator, unit (Vitest), e2e (Playwright)
 - NeoPOP throughout: zero radius, plunk edges, black first, one accent per screen (the tool category's colour: organize purple, optimize green, convert orange, edit yellow, security pink, smart lime).
 - Mobile first (360 px). Keyboard: Ctrl+K palette, Ctrl+O open, Ctrl+Enter process, and in organize Del/R/Ctrl+D/Alt+arrows/Ctrl+Z. Shortcut hints are hidden on touch-only devices.
 - Native `<dialog>` for modals and sheets (focus trap, Esc, light dismiss). `aria-live` announces progress, results and reorders. Focus moves to the page heading on navigation. Reduced motion is respected.
+
+## smart tools
+
+- **ocr**: the core worker renders each page (300 dpi, long side capped at 4200 px) and hands the pixels to an OCR worker without copying. Several OCR workers read pages in parallel; each loads the WASM and languages once. Tesseract's PDF renderer makes a text-only page for each scan. Core lays it invisibly over the original page as a form XObject, the same "sandwich" OCRmyPDF makes. Deskew turns the page content by Tesseract's measured skew, with the text layer drawn upright on top.
+- **compare**: pdf.js text items become words with boxes. A Myers diff (`tool-sdk/diff.ts`, capped at 3000 edits) gives the changes. Pixel diffs render both pages at one width in the worker and come back as a pink overlay PNG.
+- **scan**: page detection runs on the main thread on a 192 px copy of each video frame, about 8 times a second, in a few ms. Capture, perspective warp and filters run in the core worker. Magic colour divides out a paper-only local mean, so the sheet turns evenly white without halos around the text.
+- **text in Indian scripts**: text is split into runs by script. Latin runs use the standard PDF fonts. Gujarati and Devanagari runs embed a Noto subset shaped by fontkit's Indic shaper, loaded only when such text appears.
 
 ## the AGPL pack
 
