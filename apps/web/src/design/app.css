@@ -467,9 +467,11 @@ body[data-dragging="true"] .pn-dropveil {
   opacity: 0.3;
 }
 .pn-thumb[data-lifted="true"] {
-  z-index: 5;
+  z-index: 7;
   pointer-events: none;
-  scale: 1.04;
+  scale: 1.06;
+  cursor: grabbing;
+  content-visibility: visible; /* it hangs away from its slot; never skip painting it */
 }
 .pn-thumb[data-lifted="true"] .pn-thumb-frame {
   outline: 3px solid var(--np-focus);
@@ -486,15 +488,8 @@ body[data-dragging="true"] .pn-dropveil {
   letter-spacing: 1px;
   text-transform: uppercase;
 }
-.pn-pages[data-drop] {
-  position: relative;
-}
-.pn-dropmark {
-  position: fixed;
-  z-index: 6;
-  width: 3px;
-  background: var(--np-focus);
-  pointer-events: none;
+.pn-pages {
+  position: relative; /* offsetParent for the drop hit test */
 }
 @media (prefers-reduced-motion: reduce) {
   .pn-thumb-frame img {
@@ -1260,22 +1255,6 @@ h1[tabindex="-1"]:focus {
 .pn-blank {
   background: #fff;
 }
-.pn-thumb[data-drop="before"]::before,
-.pn-thumb[data-drop="after"]::after {
-  content: "";
-  position: absolute;
-  z-index: 6;
-  top: 0;
-  bottom: 22px;
-  width: 4px;
-  background: var(--np-focus);
-}
-.pn-thumb[data-drop="before"]::before {
-  left: -10px;
-}
-.pn-thumb[data-drop="after"]::after {
-  right: -10px;
-}
 .pn-posgrid {
   display: grid;
   grid-template-columns: repeat(3, 34px);
@@ -1949,4 +1928,45 @@ h1[tabindex="-1"]:focus {
   padding: 10px 15px;
   color: var(--np-text-3);
   font: 500 14px / 21px var(--np-font-sans);
+}
+
+/* ---------- reordering: the lifted item follows the pointer, the rest slide (flip.ts) ---------- */
+.pn-thumb {
+  transition: scale 0.15s ease;
+}
+.pn-sortable {
+  position: relative; /* offsetParent for the drop hit test */
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.pn-sortable > li {
+  position: relative;
+  display: grid;
+  grid-template-columns: auto minmax(0, 1fr);
+  align-items: center;
+  gap: 10px;
+  background: var(--np-bg);
+  transition: scale 0.15s ease;
+}
+.pn-sortable > li[data-lifted] {
+  z-index: 5;
+  scale: 1.02;
+  outline: 2px solid var(--np-focus);
+  background: var(--np-surface);
+}
+.pn-grip {
+  cursor: grab;
+  touch-action: none;
+  -webkit-user-select: none;
+  user-select: none;
+}
+.pn-sortable > li[data-lifted] .pn-grip {
+  cursor: grabbing;
+}
+@media (prefers-reduced-motion: reduce) {
+  .pn-thumb,
+  .pn-sortable > li {
+    transition: none;
+  }
 }

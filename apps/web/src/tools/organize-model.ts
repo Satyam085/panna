@@ -10,6 +10,14 @@ export const pagesOf = (file: string, count: number): Item[] =>
   Array.from({ length: count }, (_, index) => ({ key: newKey(), file, index, rotate: 0 }));
 
 /** Move the selected items so they start at insertion point `target` (0…length, in the current list). */
+/** Drag preview: the pages in `keys` travel together, in order, so that `grabbed` sits at index `slot`. */
+export function moveGrabbed(items: Item[], keys: Set<string>, grabbed: string, slot: number): Item[] {
+  const moving = items.filter((i) => keys.has(i.key));
+  const rest = items.filter((i) => !keys.has(i.key));
+  const at = Math.max(0, Math.min(rest.length, slot - moving.findIndex((i) => i.key === grabbed)));
+  return [...rest.slice(0, at), ...moving, ...rest.slice(at)];
+}
+
 export function moveTo(items: Item[], keys: Set<string>, target: number): Item[] {
   const moving = items.filter((i) => keys.has(i.key));
   const rest = items.filter((i) => !keys.has(i.key));

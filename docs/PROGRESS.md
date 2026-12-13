@@ -44,6 +44,8 @@ If the AGPL engine can't run (no pack and no network), redact flattens the affec
   | merge 10 × 10 MB | ~2.0 s | < 3 s |
   | long tasks while scrolling the grid | none | none |
 
+**Reordering feels physical** (organize grid, merge and images→pdf lists). The dragged page follows the pointer. Hovering another page moves it into that slot, the others slide aside, and the page numbers update. On release it glides into the gap; Escape puts it back. Keyboard moves, undo, delete and duplicate slide too, and focus stays on the moved item. It uses the Web Animations API (FLIP in `components/flip.ts`, no GSAP) and is off under reduced motion. E2e: `tests/e2e/reorder.spec.ts`.
+
 ## next
 1. Rest of the AGPL pack: PDF/A, grayscale, and a "maximum" compress through MuPDF. Text-search redaction would also fit here.
 2. Before deploying: put the public source URL on the About page. The AGPL needs a source offer for `packages/engine-agpl` and MuPDF.

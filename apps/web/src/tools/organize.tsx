@@ -1,5 +1,6 @@
 import { baseName, type FileRef, makeRef, type OptionsProps } from '@panna/tool-sdk';
-import { type CSSProperties, useEffect, useMemo, useRef, useState } from 'react';
+import { type CSSProperties, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react';
+import { useFlip } from '../components/flip.ts';
 import { PageThumb } from '../components/PageThumb.tsx';
 import { toast } from '../components/Toast.tsx';
 import { Icon, type IconName } from '../components/ui.tsx';
@@ -13,7 +14,7 @@ import {
   type Item,
   insertAt,
   insertionPoint,
-  moveTo,
+  moveGrabbed,
   pagesOf,
   redo,
   removeSel,
@@ -27,6 +28,23 @@ interface Opts extends History {
   seen: string[];
   selected: string[];
 }
+
+type Drag = {
+  pointer: number;
+  key: string;
+  /** where the pointer went down, where it is, and where on the page it holds it */
+  x: number;
+  y: number;
+  cx: number;
+  cy: number;
+  gx: number;
+  gy: number;
+  started: boolean;
+  timer?: number;
+  moving?: Set<string>;
+  slot: number;
+  el?: HTMLElement;
+};
 
 const A4: [number, number] = [595.28, 841.89];
 const LETTERS = 'ABCDEFGHIJKLMNOPQRSTUVWXYZ';
@@ -50,9 +68,13 @@ function Canvas({ files, setFiles, value, onChange }: OptionsProps<Opts>) {
   const grid = useRef<HTMLDivElement>(null);
   const latest = useRef(v);
   latest.current = v;
+  const flip = useFlip(grid);
   const set = (patch: Partial<Opts>) => onChange({ ...latest.current, ...patch });
-  const edit = (next: Item[], selected = latest.current.selected) =>
+  /** every change of order animates: pages slide from where they were */
+  const edit = (next: Item[], selected = latest.current.selected, show?: string) => {
+    flip.capture(selected, show);
     onChange({ ...latest.current, ...commit(latest.current, next), selected });
+  };
 
   // new input files → append their pages
   useEffect(() => {
@@ -80,7 +102,11 @@ function Canvas({ files, setFiles, value, onChange }: OptionsProps<Opts>) {
     rotate: (deg: number) => sel.size && edit(rotateSel(v.items, sel, deg)),
     remove: () => sel.size && edit(removeSel(v.items, sel), []),
     duplicate: () => sel.size && edit(duplicateSel(v.items, sel)),
-    shift: (d: -1 | 1) => sel.size && edit(shift(v.items, sel, d)),
+    shift: (d: -1 | 1) => {
+      if (!sel.size) return;
+      const keys = v.items.filter((i) => sel.has(i.key)).map((i) => i.key);
+      edit(shift(v.items, sel, d), v.selected, d < 0 ? keys[0] : keys.at(-1));
+    },
     blank: async () => {
       const at = insertionPoint(v.items, sel);
       const nb = v.items[at - 1] ?? v.items[at];
@@ -97,6 +123,7 @@ function Canvas({ files, setFiles, value, onChange }: OptionsProps<Opts>) {
       const added = (await addFiles(picked)).filter((f) => f.pageCount && !f.encrypted && !f.damaged);
       if (!added.length) return toast.error('couldn’t add those pages', 'pick a readable, unlocked pdf');
       const cur = latest.current;
+      flip.capture();
       const at = insertionPoint(cur.items, new Set(cur.selected));
       const pages = added.flatMap((f) => pagesOf(f.id, f.pageCount ?? 0));
       onChange({
@@ -107,8 +134,15 @@ function Canvas({ files, setFiles, value, onChange }: OptionsProps<Opts>) {
       });
       setFiles?.([...files, ...added]);
     },
-    undo: () => onChange({ ...v, ...undo(v), selected: [] }),
-    redo: () => onChange({ ...v, ...redo(v), selected: [] }),
+    undo: () => {
+      flip.capture();
+      onChange({ ...v, ...undo(v), selected: [] });
+    },
+    redo: () => {
+      flip.capture();
+      onChange({ ...v, ...redo(v), selected: [] });
+    },
+    cancelDrag: () => finish(true),
     all: () => set({ selected: v.items.map((i) => i.key) }),
     none: () => set({ selected: [] }),
   };
@@ -130,7 +164,7 @@ function Canvas({ files, setFiles, value, onChange }: OptionsProps<Opts>) {
       else if ((k === 'z' && mod && e.shiftKey) || (k === 'y' && mod)) a.redo();
       else if (k === 'z' && mod) a.undo();
       else if (k === 'a' && mod) a.all();
-      else if (e.key === 'Escape') a.none();
+      else if (e.key === 'Escape') drag.current?.started ? a.cancelDrag() : a.none();
       else return;
       e.preventDefault();
     };
@@ -139,34 +173,52 @@ function Canvas({ files, setFiles, value, onChange }: OptionsProps<Opts>) {
   }, []);
 
   // ---- pointer drag (mouse: after 6px; touch/pen: after a 350ms hold) ----
-  const drag = useRef<{
-    pointer: number;
-    key: string;
-    x: number;
-    y: number;
-    started: boolean;
-    timer?: number;
-    moving?: Set<string>;
-  } | null>(null);
-  const [dropAt, setDropAt] = useState<number | null>(null);
-  const [moving, setMoving] = useState<Set<string> | null>(null);
+  // The page under the pointer is lifted and follows it. Hovering another page moves the lifted one into
+  // that slot: the pages in between slide aside (FLIP), so the gap shows where it lands, and the numbers
+  // update. Selected pages travel together. Release and it glides into the gap; Escape puts it back.
+  const drag = useRef<Drag | null>(null);
+  const [moving, setMoving] = useState<{ keys: Set<string>; grabbed: string; slot: number } | null>(null);
   const suppressClick = useRef(false);
+  const shown = moving ? moveGrabbed(v.items, moving.keys, moving.grabbed, moving.slot) : v.items;
 
-  const targetFor = (x: number, y: number) => {
-    const els = [...(grid.current?.querySelectorAll<HTMLElement>('[data-key]') ?? [])];
-    let best = els.length;
-    let bestD = Number.POSITIVE_INFINITY;
-    for (const [i, el] of els.entries()) {
-      const r = el.getBoundingClientRect();
-      const cx = r.left + r.width / 2;
-      const d = Math.hypot(x - cx, y - (r.top + r.height / 2));
-      if (d < bestD) {
-        bestD = d;
-        best = x < cx ? i : i + 1;
-      }
+  /** index (in the order on screen) of the page whose slot holds the point. Layout boxes, not painted
+   *  ones: a page mid-slide or the lifted page itself must not move the target. */
+  const slotAt = (x: number, y: number) => {
+    const g = grid.current;
+    if (!g) return null;
+    const box = g.getBoundingClientRect();
+    const [px, py] = [x - box.left, y - box.top];
+    const kids = g.querySelectorAll<HTMLElement>(':scope > [data-key]');
+    for (let i = 0; i < kids.length; i++) {
+      const el = kids[i] as HTMLElement;
+      if (px >= el.offsetLeft && px < el.offsetLeft + el.offsetWidth && py >= el.offsetTop && py < el.offsetTop + el.offsetHeight) return i;
     }
-    return best;
+    return null; // between pages or outside the grid: keep the gap where it is
   };
+
+  /** keep the lifted page under the pointer; its slot may just have changed, or the page scrolled */
+  const follow = () => {
+    const d = drag.current;
+    const g = grid.current;
+    if (!d?.started || !d.el || !g) return;
+    const box = g.getBoundingClientRect();
+    d.el.style.translate = `${d.cx - d.gx - box.left - d.el.offsetLeft}px ${d.cy - d.gy - box.top - d.el.offsetTop}px`;
+  };
+  useLayoutEffect(follow);
+
+  /** the pointer moved (or the page scrolled under it): over another page, the lifted one takes its slot */
+  const track = () => {
+    const d = drag.current;
+    if (!d?.started || !d.moving) return;
+    follow();
+    const slot = slotAt(d.cx, d.cy);
+    if (slot === null || slot === d.slot) return;
+    d.slot = slot;
+    flip.capture();
+    setMoving({ keys: d.moving, grabbed: d.key, slot });
+  };
+  const trackRef = useRef(track);
+  trackRef.current = track;
 
   useEffect(() => {
     const el = grid.current;
@@ -177,50 +229,68 @@ function Canvas({ files, setFiles, value, onChange }: OptionsProps<Opts>) {
     return () => el.removeEventListener('touchmove', stop);
   }, []);
 
+  // near the top or bottom edge, scroll the page; the lifted page stays under the pointer
   useEffect(() => {
     if (!moving) return;
     let raf = 0;
-    let y = 0;
-    const track = (e: PointerEvent) => {
-      y = e.clientY;
-    };
     const tick = () => {
-      if (y && y < 80) window.scrollBy(0, -14);
-      else if (y > window.innerHeight - 80) window.scrollBy(0, 14);
+      const y = drag.current?.cy ?? innerHeight / 2;
+      // only while there are pages that way: the lifted page, hanging under the pointer, would otherwise
+      // keep stretching the document and the page would scroll forever
+      const g = grid.current?.getBoundingClientRect();
+      const step = !g ? 0 : y < 80 && g.top < 80 ? -14 : y > innerHeight - 80 && g.bottom > innerHeight - 80 ? 14 : 0;
+      if (step) {
+        scrollBy(0, step);
+        trackRef.current();
+      }
       raf = requestAnimationFrame(tick);
     };
-    window.addEventListener('pointermove', track);
     raf = requestAnimationFrame(tick);
-    return () => {
-      cancelAnimationFrame(raf);
-      window.removeEventListener('pointermove', track);
-    };
+    return () => cancelAnimationFrame(raf);
   }, [moving]);
 
-  const begin = (d: NonNullable<typeof drag.current>, el: Element) => {
+  const begin = (d: Drag, surface: Element) => {
+    const el = grid.current?.querySelector<HTMLElement>(`:scope > [data-key="${CSS.escape(d.key)}"]`);
+    if (!el) return;
     d.started = true;
+    d.el = el;
     d.moving = sel.has(d.key) ? new Set(sel) : new Set([d.key]);
+    d.slot = v.items.findIndex((i) => i.key === d.key);
+    for (const a of el.getAnimations()) if (a.id === 'flip') a.cancel();
     if (!sel.has(d.key)) set({ selected: [d.key] });
-    setMoving(d.moving);
-    el.setPointerCapture?.(d.pointer);
+    flip.capture(); // other selected pages slide over to ride with it
+    setMoving({ keys: d.moving, grabbed: d.key, slot: d.slot });
+    surface.setPointerCapture?.(d.pointer);
     navigator.vibrate?.(10);
   };
 
   const onPointerDown = (e: React.PointerEvent<HTMLDivElement>) => {
     const card = (e.target as HTMLElement).closest<HTMLElement>('[data-key]');
-    if (!card || e.button !== 0) return;
-    const d = { pointer: e.pointerId, key: card.dataset.key as string, x: e.clientX, y: e.clientY, started: false } as NonNullable<
-      typeof drag.current
-    >;
+    const box = grid.current?.getBoundingClientRect();
+    if (!card || !box || e.button !== 0 || drag.current) return;
+    const d: Drag = {
+      pointer: e.pointerId,
+      key: card.dataset.key as string,
+      x: e.clientX,
+      y: e.clientY,
+      cx: e.clientX,
+      cy: e.clientY,
+      gx: e.clientX - box.left - card.offsetLeft,
+      gy: e.clientY - box.top - card.offsetTop,
+      started: false,
+      slot: 0,
+    };
     drag.current = d;
     if (e.pointerType !== 'mouse') {
-      const target = e.currentTarget;
-      d.timer = window.setTimeout(() => drag.current === d && begin(d, target), 350);
+      const surface = e.currentTarget;
+      d.timer = window.setTimeout(() => drag.current === d && begin(d, surface), 350);
     }
   };
   const onPointerMove = (e: React.PointerEvent<HTMLDivElement>) => {
     const d = drag.current;
     if (!d || d.pointer !== e.pointerId) return;
+    d.cx = e.clientX;
+    d.cy = e.clientY;
     if (!d.started) {
       const far = Math.hypot(e.clientX - d.x, e.clientY - d.y) > (e.pointerType === 'mouse' ? 6 : 10);
       if (!far) return;
@@ -229,23 +299,29 @@ function Canvas({ files, setFiles, value, onChange }: OptionsProps<Opts>) {
         drag.current = null;
         return;
       }
-      begin(d, e.currentTarget);
+      return begin(d, e.currentTarget);
     }
-    setDropAt(targetFor(e.clientX, e.clientY));
+    track();
   };
-  const end = (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+  /** drop (or cancel): the lifted page glides from under the pointer into its slot */
+  function finish(cancelled: boolean) {
     const d = drag.current;
-    if (!d || d.pointer !== e.pointerId) return;
+    if (!d) return;
     clearTimeout(d.timer);
     drag.current = null;
-    if (d.started) {
+    if (d.started && d.moving) {
       suppressClick.current = true;
       setTimeout(() => (suppressClick.current = false));
-      const to = dropAt;
-      if (!cancelled && to !== null && d.moving) edit(moveTo(latest.current.items, d.moving, to), [...d.moving]);
+      const cur = latest.current;
+      const next = cancelled ? cur.items : moveGrabbed(cur.items, d.moving, d.key, d.slot);
+      flip.capture(d.moving); // the lifted page counts where it hangs under the pointer
+      if (d.el) d.el.style.translate = '';
+      if (next.some((it, i) => it.key !== cur.items[i]?.key)) onChange({ ...cur, ...commit(cur, next), selected: [...d.moving] });
     }
     setMoving(null);
-    setDropAt(null);
+  }
+  const end = (e: React.PointerEvent<HTMLDivElement>, cancelled = false) => {
+    if (drag.current?.pointer === e.pointerId) finish(cancelled);
   };
 
   const [anchor, setAnchor] = useState<string | null>(null);
@@ -291,12 +367,12 @@ function Canvas({ files, setFiles, value, onChange }: OptionsProps<Opts>) {
         onPointerCancel={(e) => end(e, true)}
         onContextMenu={(e) => drag.current && e.preventDefault()}
       >
-        {v.items.map((it, i) => {
+        {shown.map((it, i) => {
           const common = {
             'data-key': it.key,
-            'data-drop': dropAt === i ? 'before' : dropAt === v.items.length && i === v.items.length - 1 ? 'after' : undefined,
             selected: sel.has(it.key),
-            lifted: moving?.has(it.key),
+            lifted: moving?.grabbed === it.key,
+            dim: !!moving && moving.grabbed !== it.key && moving.keys.has(it.key),
             onClick: (e: React.MouseEvent) => click(it.key, e),
           };
           if ('blank' in it)
@@ -307,8 +383,8 @@ function Canvas({ files, setFiles, value, onChange }: OptionsProps<Opts>) {
                 className="pn-thumb"
                 aria-pressed={common.selected}
                 data-key={it.key}
-                data-drop={common['data-drop']}
                 data-lifted={common.lifted || undefined}
+                data-dim={common.dim || undefined}
                 onClick={common.onClick}
               >
                 <div
@@ -328,7 +404,11 @@ function Canvas({ files, setFiles, value, onChange }: OptionsProps<Opts>) {
               aspect={s ? s.w / s.h : Math.SQRT1_2}
               rotation={it.rotate}
               label={`${i + 1}`}
-              badge={letter(it.file) && `${letter(it.file)}${it.index + 1}`}
+              badge={
+                common.lifted && moving && moving.keys.size > 1
+                  ? `${moving.keys.size} pages`
+                  : letter(it.file) && `${letter(it.file)}${it.index + 1}`
+              }
               aria-label={`page ${i + 1}${letter(it.file) ? ` (file ${letter(it.file)}, page ${it.index + 1})` : ''}${it.rotate ? `, rotated ${it.rotate}°` : ''}`}
             />
           );

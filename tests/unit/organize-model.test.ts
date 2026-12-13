@@ -5,6 +5,7 @@ import {
   type History,
   type Item,
   insertionPoint,
+  moveGrabbed,
   moveTo,
   pagesOf,
   redo,
@@ -23,6 +24,17 @@ describe('moves', () => {
     expect(order(moveTo(base, keysAt(base, 0, 2), 4))).toEqual(['a2', 'a4', 'a1', 'a3', 'a5']);
     expect(order(moveTo(base, keysAt(base, 4), 0))).toEqual(['a5', 'a1', 'a2', 'a3', 'a4']);
     expect(order(moveTo(base, keysAt(base, 1), 5))).toEqual(['a1', 'a3', 'a4', 'a5', 'a2']);
+  });
+  test('a drag puts the grabbed page in the slot under the pointer; its selection travels with it', () => {
+    const [a1, , , , a5] = base as [Item, Item, Item, Item, Item];
+    expect(order(moveGrabbed(base, keysAt(base, 0), a1.key, 3))).toEqual(['a2', 'a3', 'a4', 'a1', 'a5']);
+    expect(order(moveGrabbed(base, keysAt(base, 4), a5.key, 1))).toEqual(['a1', 'a5', 'a2', 'a3', 'a4']);
+    // a1 and a3 selected, a3 grabbed: a1 rides just before it, and the slot clamps at the ends
+    const sel = keysAt(base, 0, 2);
+    const a3 = (base[2] as Item).key;
+    expect(order(moveGrabbed(base, sel, a3, 4))).toEqual(['a2', 'a4', 'a5', 'a1', 'a3']);
+    expect(order(moveGrabbed(base, sel, a3, 0))).toEqual(['a1', 'a3', 'a2', 'a4', 'a5']);
+    expect(order(moveGrabbed(base, sel, a3, 2))).toEqual(['a2', 'a1', 'a3', 'a4', 'a5']);
   });
   test('shift nudges by one and stops at the ends', () => {
     expect(order(shift(base, keysAt(base, 1, 2), 1))).toEqual(['a1', 'a4', 'a2', 'a3', 'a5']);

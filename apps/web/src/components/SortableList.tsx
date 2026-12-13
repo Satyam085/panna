@@ -1,6 +1,8 @@
-// Vertical reorderable list: drag the grip (mouse, pen, or touch), or focus the grip and use
-// ↑/↓. Moves are announced in a polite live region.
-import { type ReactNode, useRef, useState } from 'react';
+// Vertical reorderable list: drag the grip (mouse, pen, or touch), or focus the grip and use ↑/↓.
+// The dragged row follows the pointer and the others slide aside (FLIP), so the gap shows where it
+// lands; release and it glides in, Escape puts it back. Moves are announced in a polite live region.
+import { type ReactNode, useLayoutEffect, useRef, useState } from 'react';
+import { useFlip } from './flip.ts';
 import { Icon } from './ui.tsx';
 
 export function SortableList<T>({
@@ -17,71 +19,97 @@ export function SortableList<T>({
   onMove(from: number, to: number): void;
 }) {
   const listRef = useRef<HTMLOListElement>(null);
+  const flip = useFlip(listRef, 220);
   const [drag, setDrag] = useState<{ from: number; to: number; pointer: number } | null>(null);
+  /** the pointer now, and where on the row it holds it */
+  const hold = useRef({ cy: 0, gy: 0 });
   const [said, say] = useState('');
+  const shown = drag ? moved(items, drag.from, drag.to) : items;
+  const dragged = drag && items[drag.from] !== undefined ? keyOf(items[drag.from] as T) : null;
+  const rowOf = (key: string) => listRef.current?.querySelector<HTMLElement>(`:scope > [data-key="${CSS.escape(key)}"]`);
 
-  const targetFor = (clientY: number) => {
-    const rows = [...(listRef.current?.children ?? [])] as HTMLElement[];
-    let to = rows.length - 1;
-    for (const [i, el] of rows.entries()) {
-      const r = el.getBoundingClientRect();
-      if (clientY < r.top + r.height / 2) {
-        to = i;
-        break;
-      }
-    }
-    return to;
+  // keep the dragged row under the pointer, also right after its slot changed
+  useLayoutEffect(() => {
+    const row = dragged && rowOf(dragged);
+    const list = listRef.current;
+    if (row && list) row.style.translate = `0 ${hold.current.cy - hold.current.gy - list.getBoundingClientRect().top - row.offsetTop}px`;
+  });
+
+  /** the dragged row's new index: how many other rows have their middle above the pointer (layout, not paint) */
+  const slotFor = (clientY: number) => {
+    const list = listRef.current;
+    if (!list) return 0;
+    const py = clientY - list.getBoundingClientRect().top;
+    let n = 0;
+    for (const el of list.children as HTMLCollectionOf<HTMLElement>)
+      if (el.dataset.key !== dragged && el.offsetTop + el.offsetHeight / 2 < py) n++;
+    return n;
   };
 
-  const move = (from: number, to: number) => {
+  const commit = (from: number, to: number) => {
     if (from === to || to < 0 || to >= items.length) return;
     onMove(from, to);
     const it = items[from];
     if (it) say(`${nameOf(it)} moved to position ${to + 1} of ${items.length}`);
   };
 
+  const drop = (cancelled: boolean) => {
+    if (!drag || !dragged) return;
+    flip.capture([dragged]); // from where the row hangs under the pointer
+    const row = rowOf(dragged);
+    if (row) row.style.translate = '';
+    setDrag(null);
+    if (cancelled) say('move cancelled');
+    else commit(drag.from, drag.to);
+  };
+
   return (
     <>
-      <ol ref={listRef} className="pn-files" style={{ listStyle: 'none', margin: 0, padding: 0 }}>
-        {items.map((it, i) => (
-          <li
-            key={keyOf(it)}
-            style={{
-              display: 'grid',
-              gridTemplateColumns: 'auto minmax(0, 1fr)',
-              alignItems: 'center',
-              gap: 10,
-              opacity: drag?.from === i ? 0.4 : 1,
-              boxShadow:
-                drag && drag.to === i && drag.from !== i ? `inset 0 ${drag.to < drag.from ? 3 : -3}px 0 var(--np-focus)` : undefined,
-            }}
-          >
+      {/* pointer handlers live on the list: React moves the dragged row's node, which would drop a capture held by its grip */}
+      <ol
+        ref={listRef}
+        className="pn-files pn-sortable"
+        onPointerDown={(e) => {
+          const grip = (e.target as Element).closest<HTMLElement>('.pn-grip');
+          const row = grip?.closest('li');
+          const from = items.findIndex((it) => keyOf(it) === row?.dataset.key);
+          if (e.button !== 0 || drag || !grip || !row || from < 0) return;
+          e.currentTarget.setPointerCapture(e.pointerId);
+          grip.focus(); // so Escape reaches it in every browser
+          hold.current = { cy: e.clientY, gy: e.clientY - e.currentTarget.getBoundingClientRect().top - row.offsetTop };
+          setDrag({ from, to: from, pointer: e.pointerId });
+        }}
+        onPointerMove={(e) => {
+          if (drag?.pointer !== e.pointerId) return;
+          hold.current.cy = e.clientY;
+          const to = slotFor(e.clientY);
+          if (to === drag.to) {
+            const row = dragged && rowOf(dragged);
+            if (row)
+              row.style.translate = `0 ${e.clientY - hold.current.gy - e.currentTarget.getBoundingClientRect().top - row.offsetTop}px`;
+            return;
+          }
+          flip.capture();
+          setDrag({ ...drag, to });
+        }}
+        onPointerUp={(e) => drag?.pointer === e.pointerId && drop(false)}
+        onPointerCancel={(e) => drag?.pointer === e.pointerId && drop(true)}
+      >
+        {shown.map((it, i) => (
+          <li key={keyOf(it)} data-key={keyOf(it)} data-lifted={dragged === keyOf(it) || undefined}>
             <button
               type="button"
-              className="pn-iconbtn"
+              className="pn-iconbtn pn-grip"
               aria-label={`move ${nameOf(it)}, position ${i + 1} of ${items.length}. use arrow keys`}
-              style={{ cursor: 'grab', touchAction: 'none', userSelect: 'none', WebkitUserSelect: 'none' }}
               onKeyDown={(e) => {
-                if (e.key === 'ArrowUp') move(i, i - 1);
-                else if (e.key === 'ArrowDown') move(i, i + 1);
-                else return;
+                if (e.key === 'Escape' && drag) drop(true);
+                else if (!drag && (e.key === 'ArrowUp' || e.key === 'ArrowDown')) {
+                  const to = e.key === 'ArrowUp' ? i - 1 : i + 1;
+                  if (to >= 0 && to < items.length) flip.capture([keyOf(it)], keyOf(it));
+                  commit(i, to);
+                } else return;
                 e.preventDefault();
               }}
-              onPointerDown={(e) => {
-                if (e.button !== 0) return;
-                e.currentTarget.setPointerCapture(e.pointerId);
-                setDrag({ from: i, to: i, pointer: e.pointerId });
-              }}
-              onPointerMove={(e) => {
-                if (drag?.pointer !== e.pointerId) return;
-                setDrag({ ...drag, to: targetFor(e.clientY) });
-              }}
-              onPointerUp={(e) => {
-                if (drag?.pointer !== e.pointerId) return;
-                move(drag.from, drag.to);
-                setDrag(null);
-              }}
-              onPointerCancel={() => setDrag(null)}
             >
               <Icon name="grip" />
             </button>
