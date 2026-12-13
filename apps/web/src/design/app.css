@@ -1936,6 +1936,7 @@ h1[tabindex="-1"]:focus {
 }
 .pn-sortable {
   position: relative; /* offsetParent for the drop hit test */
+  container-type: inline-size;
   margin: 0;
   padding: 0;
   list-style: none;
@@ -1954,6 +1955,18 @@ h1[tabindex="-1"]:focus {
   scale: 1.02;
   outline: 2px solid var(--np-focus);
   background: var(--np-surface);
+}
+/* merge: a file's page range ends its row; in a narrow list it goes under the name instead */
+.pn-file-pages {
+  width: 150px;
+}
+@container (max-width: 480px) {
+  .pn-file > .pn-row:has(> .pn-file-pages) {
+    grid-column: 3 / -1;
+  }
+  .pn-file-pages {
+    width: min(100%, 220px);
+  }
 }
 .pn-grip {
   cursor: grab;

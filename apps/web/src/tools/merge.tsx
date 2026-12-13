@@ -36,17 +36,19 @@ export default defineTool<Opts>('merge', {
         nameOf={(f) => f.name}
         onMove={(a, b) => setFiles?.(moved(files, a, b))}
         render={(f) => (
-          <div>
-            <FileRow file={f} />
-            <div style={{ padding: '0 0 12px 59px', maxWidth: 360 }}>
-              <Input
-                label="pages (blank = all)"
-                placeholder={`1-${f.pageCount ?? ''}`}
-                value={value.ranges[f.id] ?? ''}
-                onChange={(e) => onChange({ ...value, ranges: { ...value.ranges, [f.id]: e.target.value } })}
-              />
-            </div>
-          </div>
+          <FileRow
+            file={f}
+            actions={
+              <div className="pn-file-pages">
+                <Input
+                  label="pages (blank = all)"
+                  placeholder={`1-${f.pageCount ?? ''}`}
+                  value={value.ranges[f.id] ?? ''}
+                  onChange={(e) => onChange({ ...value, ranges: { ...value.ranges, [f.id]: e.target.value } })}
+                />
+              </div>
+            }
+          />
         )}
       />
     );
