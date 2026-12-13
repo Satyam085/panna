@@ -153,14 +153,14 @@ export async function pdfToImages(
 
 // ---------------- extract embedded images ----------------
 
-const nameOf = (o: unknown) => (o instanceof PDFName ? o.decodeText() : undefined);
+export const nameOf = (o: unknown) => (o instanceof PDFName ? o.decodeText() : undefined);
 const filtersOf = (d: PDFDict) => {
   const f = d.lookup(PDFName.of('Filter'));
   if (f instanceof PDFArray) return f.asArray().map((x) => nameOf(x) ?? '');
   const n = nameOf(f);
   return n ? [n] : [];
 };
-const num = (d: PDFDict, k: string, dflt: number) => {
+export const num = (d: PDFDict, k: string, dflt: number) => {
   const v = d.lookup(PDFName.of(k));
   return v instanceof PDFNumber ? v.asNumber() : dflt;
 };
@@ -237,7 +237,7 @@ interface Space {
   toRgb(s: number[]): [number, number, number];
 }
 
-function colorSpace(cs: unknown, depth = 0): Space | null {
+export function colorSpace(cs: unknown, depth = 0): Space | null {
   const name = nameOf(cs);
   const gray: Space = { n: 1, toRgb: ([g = 0]) => [g, g, g] };
   const rgbSpace: Space = { n: 3, toRgb: ([r = 0, g = 0, b = 0]) => [r, g, b] };
@@ -290,7 +290,8 @@ function colorSpace(cs: unknown, depth = 0): Space | null {
   return null;
 }
 
-async function toPng(stream: PDFRawStream): Promise<Blob | null> {
+/** Decode an image XObject to RGBA (null for masks, JBIG2/CCITT/JPX and colour spaces we can't map). */
+export function toRgba(stream: PDFRawStream, withAlpha = true): { rgba: Uint8ClampedArray<ArrayBuffer>; w: number; h: number } | null {
   const d = stream.dict;
   if (d.lookup(PDFName.of('ImageMask'))?.toString() === 'true') return null;
   const w = num(d, 'Width', 0);
@@ -305,7 +306,7 @@ async function toPng(stream: PDFRawStream): Promise<Blob | null> {
   const dec = d.lookup(PDFName.of('Decode'));
   // [1 0] flips a single-channel image (not an indexed one: that would flip palette indexes)
   const invert = dec instanceof PDFArray && cs.n === 1 && !cs.indexed && (dec.lookup(0) as PDFNumber)?.asNumber?.() === 1;
-  const rgba = new Uint8ClampedArray(w * h * 4);
+  const rgba = new Uint8ClampedArray(new ArrayBuffer(w * h * 4));
   const s: number[] = new Array(cs.n);
   for (let y = 0; y < h; y++)
     for (let x = 0; x < w; x++) {
@@ -317,7 +318,7 @@ async function toPng(stream: PDFRawStream): Promise<Blob | null> {
       rgba[o + 2] = invert ? 255 - b : b;
       rgba[o + 3] = 255;
     }
-  const smask = d.lookup(PDFName.of('SMask'));
+  const smask = withAlpha ? d.lookup(PDFName.of('SMask')) : undefined;
   if (smask instanceof PDFRawStream && num(smask.dict, 'Width', 0) === w && num(smask.dict, 'Height', 0) === h) {
     try {
       const a = decodeSamples(smask);
@@ -328,8 +329,14 @@ async function toPng(stream: PDFRawStream): Promise<Blob | null> {
       // keep opaque
     }
   }
-  const canvas = new OffscreenCanvas(w, h);
-  (canvas.getContext('2d') as OffscreenCanvasRenderingContext2D).putImageData(new ImageData(rgba, w, h), 0, 0);
+  return { rgba, w, h };
+}
+
+async function toPng(stream: PDFRawStream): Promise<Blob | null> {
+  const img = toRgba(stream);
+  if (!img) return null;
+  const canvas = new OffscreenCanvas(img.w, img.h);
+  (canvas.getContext('2d') as OffscreenCanvasRenderingContext2D).putImageData(new ImageData(img.rgba, img.w, img.h), 0, 0);
   return canvas.convertToBlob({ type: 'image/png' });
 }
 
