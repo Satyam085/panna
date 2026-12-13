@@ -1,5 +1,6 @@
 import type { FC } from 'react';
 
+export * from './diff.ts';
 export * from './engine-files.ts';
 export * from './geometry.ts';
 export * from './pages.ts';

@@ -2,6 +2,7 @@
 // outputs to OPFS, returns small metadata. Exposed over Comlink.
 import { type EngineManifest, opfsDir, writeOpfsFile } from '@panna/tool-sdk';
 import * as Comlink from 'comlink';
+import { compare, pixelDiff } from './compare.ts';
 import { forget, openDoc } from './io.ts';
 import { ops } from './ops/index.ts';
 import { configure, pageText, renderPage } from './pdfjs.ts';
@@ -59,6 +60,9 @@ const io = {
       ),
     );
   },
+
+  compare,
+  pixelDiff,
 
   /** Page boxes in PDF points (as displayed, rotation applied). */
   async pageSizes(id: string) {

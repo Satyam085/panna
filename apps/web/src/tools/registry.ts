@@ -71,6 +71,12 @@ export const TOOLS: ToolEntry[] = [
     'properties',
     'fonts',
   ]),
+  t('compare', 'compare', 'smart', 'see what changed between two versions', () => import('./compare.tsx'), [
+    'diff',
+    'difference',
+    'versions',
+    'changes',
+  ]),
   t('ocr', 'ocr', 'smart', 'make scans searchable: english, gujarati, hindi', () => import('./ocr.tsx'), [
     'text recognition',
     'searchable',

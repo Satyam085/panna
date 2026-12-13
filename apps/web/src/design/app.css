@@ -1525,3 +1525,96 @@ h1[tabindex="-1"]:focus {
   padding: 0;
   border: 0;
 }
+
+/* ---------- compare ---------- */
+.pn-compare {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 16px 12px;
+  align-items: start;
+}
+.pn-compare-head {
+  position: sticky;
+  top: 60px; /* under the app bar */
+  z-index: 2;
+  margin: 0;
+  padding: 8px 0;
+  overflow: hidden;
+  background: var(--np-bg);
+  text-overflow: ellipsis;
+  white-space: nowrap;
+}
+.pn-compare-page {
+  scroll-margin-top: 100px;
+}
+.pn-compare-none {
+  display: grid;
+  place-items: center;
+  aspect-ratio: 1 / 1.414;
+  margin: 0;
+  border: 1px dashed var(--np-hairline);
+}
+.pn-mark {
+  position: absolute;
+  mix-blend-mode: multiply;
+}
+.pn-mark[data-kind="-"] {
+  background: rgb(255 66 111 / 0.45);
+}
+.pn-mark[data-kind="+"] {
+  background: rgb(6 194 112 / 0.45);
+}
+.pn-pixdiff {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  pointer-events: none;
+}
+.pn-swatch {
+  display: inline-block;
+  width: 10px;
+  height: 10px;
+  margin-right: 8px;
+}
+.pn-changes-box > summary {
+  cursor: pointer;
+  padding: 6px 0;
+}
+.pn-changes {
+  display: grid;
+  gap: 2px;
+  max-height: 240px;
+  margin: 8px 0 0;
+  padding: 0;
+  overflow: auto;
+  list-style: none;
+}
+.pn-change {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 8px;
+  align-items: baseline;
+  width: 100%;
+  padding: 6px 8px;
+  border: 0;
+  background: transparent;
+  color: var(--np-text-2);
+  font: 500 13px / 20px var(--np-font-sans);
+  text-align: left;
+  cursor: pointer;
+}
+.pn-change:hover {
+  background: var(--np-surface);
+}
+.pn-change:focus-visible {
+  outline: 2px solid var(--np-focus);
+  outline-offset: -2px;
+}
+.pn-change del {
+  color: #ff7b9a;
+}
+.pn-change ins {
+  color: #3bffad;
+  text-decoration: none;
+}

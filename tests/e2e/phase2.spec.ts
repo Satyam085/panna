@@ -3,7 +3,7 @@ import { spawnSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { expect, test } from '@playwright/test';
-import { PDFDict, PDFDocument, PDFHexString, PDFName, PDFRawStream } from 'pdf-lib';
+import { PDFDict, PDFDocument, PDFHexString, PDFName, type PDFRawStream } from 'pdf-lib';
 import { CORPUS, downloadResult, loadPdf, openTool, pdfText, processAndWait } from './helpers.ts';
 
 test('protect: aes-256, opens only with the password @mobile', async ({ page }) => {
@@ -42,8 +42,7 @@ test('compress: photos re-encoded, never bigger', async ({ page }, info) => {
   const w = 1200;
   const h = 900;
   const px = new Uint8Array(w * h * 3);
-  for (let y = 0; y < h; y++)
-    for (let x = 0; x < w; x++) px.set([(x * 255) / w, (y * 255) / h, ((x + y) * 7) % 256], (y * w + x) * 3);
+  for (let y = 0; y < h; y++) for (let x = 0; x < w; x++) px.set([(x * 255) / w, (y * 255) / h, ((x + y) * 7) % 256], (y * w + x) * 3);
   const img = doc.context.register(
     doc.context.flateStream(px, { Type: 'XObject', Subtype: 'Image', Width: w, Height: h, ColorSpace: 'DeviceRGB', BitsPerComponent: 8 }),
   );

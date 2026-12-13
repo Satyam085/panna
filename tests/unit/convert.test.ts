@@ -31,7 +31,7 @@ test('unpredict: PNG filters (sub, up, average, paeth) round-trip', () => {
     const c = r > 0 && i > 0 ? (rows[r - 1]?.[i - 1] as number) : 0;
     const p = a + b - c;
     const paeth = Math.abs(p - a) <= Math.abs(p - b) && Math.abs(p - a) <= Math.abs(p - c) ? a : Math.abs(p - b) <= Math.abs(p - c) ? b : c;
-    return (raw - [0, a, b, (a + b) >> 1, paeth][type]!) & 255;
+    return (raw - ([0, a, b, (a + b) >> 1, paeth][type] ?? 0)) & 255;
   };
   for (const type of [0, 1, 2, 3, 4]) {
     const data = new Uint8Array(rows.flatMap((row, r) => [type, ...row.map((_, i) => enc(type, r, i))]));
