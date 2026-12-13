@@ -84,7 +84,8 @@ export function ToolPage({ tool, initial }: { tool: Tool<unknown>; initial: stri
         progress: (p, label) => setRun({ kind: 'running', p: Math.max(0, Math.min(1, p)), ...(label ? { label } : {}) }),
       });
       await addOutputs(outputs);
-      if (typeof opts === 'object') kv.set(`opts:${tool.id}`, opts);
+      // remembered without volatile keys: selections and passwords never reach IndexedDB
+      if (opts && typeof opts === 'object') kv.set(`opts:${tool.id}`, { ...opts, ...volatile(tool.defaultOptions) });
       setRun({ kind: 'done', inputs: files, outputs, ms: performance.now() - t0 });
     } catch (e) {
       setRun({ kind: 'idle' });
@@ -189,7 +190,12 @@ export function ToolPage({ tool, initial }: { tool: Tool<unknown>; initial: stri
 function volatile(d: unknown) {
   if (!d || typeof d !== 'object') return {};
   const keep: Record<string, unknown> = {};
-  for (const k of ['pages', 'selected', 'items', 'values', 'ranges', 'imageId', 'past', 'future', 'seen', 'active', 'page', 'preview'])
+  for (const k of [
+    ...'pages selected items values ranges imageId past future seen active page preview'.split(' '),
+    'password',
+    'confirm',
+    'owner',
+  ])
     if (k in (d as object)) keep[k] = (d as Record<string, unknown>)[k];
   return keep;
 }

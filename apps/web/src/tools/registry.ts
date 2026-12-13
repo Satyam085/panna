@@ -44,6 +44,28 @@ export const TOOLS: ToolEntry[] = [
   t('forms', 'fill forms', 'edit', 'fill, flatten, import and export fields', () => import('./forms.tsx'), ['acroform', 'fill']),
   t('metadata', 'metadata', 'edit', 'see and edit title, author, keywords', () => import('./metadata.tsx'), ['properties', 'author']),
   t('scrub', 'scrub metadata', 'security', 'remove hidden info, xmp and scripts', () => import('./scrub.tsx'), ['privacy', 'clean']),
+  t('remove-blank', 'remove blank pages', 'organize', 'find empty pages and drop them', () => import('./remove-blank.tsx'), [
+    'blank',
+    'empty',
+    'scan',
+  ]),
+  t('nup', 'n-up & booklet', 'organize', 'several pages per sheet, or a folded booklet', () => import('./nup.tsx'), [
+    'booklet',
+    '2-up',
+    'print',
+    'imposition',
+  ]),
+  t('compress', 'compress', 'optimize', 'smaller file, same pages', () => import('./compress.tsx'), ['shrink', 'reduce', 'size']),
+  t('repair', 'repair', 'optimize', 'rescue a pdf that won’t open right', () => import('./repair.tsx'), ['fix', 'broken', 'corrupt']),
+  t('bookmarks', 'bookmarks', 'edit', 'add, rename and nest the outline', () => import('./bookmarks.tsx'), ['outline', 'contents', 'toc']),
+  t('bates', 'bates numbering', 'edit', 'legal page ids, across files', () => import('./bates.tsx'), ['legal', 'numbering', 'exhibit']),
+  t('protect', 'protect', 'security', 'lock it with a password (aes-256)', () => import('./protect.tsx'), ['password', 'encrypt', 'lock']),
+  t('unlock', 'unlock', 'security', 'remove a password you know', () => import('./unlock.tsx'), ['decrypt', 'password', 'restrictions']),
+  t('inspector', 'inspector', 'security', 'fonts, images, scripts and metadata at a glance', () => import('./inspector.tsx'), [
+    'info',
+    'properties',
+    'fonts',
+  ]),
 ];
 
 export const toolById = (id: string) => TOOLS.find((x) => x.id === id);
