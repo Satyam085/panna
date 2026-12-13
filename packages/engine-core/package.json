@@ -9,9 +9,12 @@
     "./worker": "./src/worker.ts"
   },
   "dependencies": {
+    "@fontsource/noto-sans-devanagari": "5.3.2",
+    "@fontsource/noto-sans-gujarati": "5.3.1",
     "@panna/tool-sdk": "workspace:*",
     "comlink": "^4.4.2",
     "fflate": "^0.8.4",
+    "fontkit": "3.0.0",
     "pdf-lib": "npm:@cantoo/pdf-lib@^2.11.1",
     "pdfjs-dist": "^6.5.438"
   }

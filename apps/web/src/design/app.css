@@ -1742,3 +1742,93 @@ h1[tabindex="-1"]:focus {
     animation: none;
   }
 }
+
+/* ---------- edit overlay ---------- */
+.pn-edit-bar {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 6px;
+}
+.pn-edit-bar .pn-tbtn {
+  flex-direction: row;
+  min-width: 0;
+  padding: 8px 12px;
+  border: 1px solid var(--np-hairline);
+  color: var(--np-text-1);
+  font: 600 13px / 16px var(--np-font-sans);
+  cursor: pointer;
+}
+.pn-edit-bar label.pn-tbtn:focus-within {
+  outline: 2px solid var(--np-focus);
+  outline-offset: 2px;
+}
+.pn-placed[data-kind="highlight"] > .pn-placed-body {
+  background: var(--c);
+  mix-blend-mode: multiply;
+}
+.pn-placed[data-kind="whiteout"] > .pn-placed-body {
+  background: #fff;
+  box-shadow: inset 0 0 0 1px rgb(0 0 0 / 0.08);
+}
+.pn-placed[data-kind="rect"] > .pn-placed-body,
+.pn-placed[data-kind="ellipse"] > .pn-placed-body {
+  border: calc(2 * var(--pt)) solid var(--c);
+}
+.pn-placed[data-kind="ellipse"] > .pn-placed-body {
+  border-radius: 50%; /* the shape itself, not chrome */
+}
+.pn-placed[data-kind="line"] > .pn-placed-body {
+  position: absolute;
+  inset: -8px;
+  width: auto;
+  height: auto;
+}
+.pn-placed[data-kind="line"] svg {
+  position: absolute;
+  top: 8px;
+  left: 8px;
+  width: max(1px, calc(100% - 16px));
+  height: max(1px, calc(100% - 16px));
+  overflow: visible;
+}
+.pn-placed[data-kind="line"] line {
+  stroke: var(--c);
+  stroke-width: 2px;
+  vector-effect: non-scaling-stroke;
+}
+.pn-line-end {
+  z-index: 3;
+  cursor: crosshair;
+}
+.pn-textarea {
+  font: 500 15px / 1.45 var(--np-font-sans);
+  resize: vertical;
+  border-bottom: 1px solid var(--np-line);
+}
+.pn-color {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  cursor: pointer;
+}
+.pn-color input {
+  width: 44px;
+  height: 28px;
+  padding: 0;
+  border: 1px solid var(--np-hairline);
+  background: none;
+  cursor: pointer;
+}
+.pn-color input::-webkit-color-swatch-wrapper {
+  padding: 3px;
+}
+.pn-color input::-webkit-color-swatch {
+  border: 0;
+}
+.pn-color input::-moz-color-swatch {
+  border: 0;
+}
+.pn-color input:focus-visible {
+  outline: 2px solid var(--np-focus);
+  outline-offset: 2px;
+}

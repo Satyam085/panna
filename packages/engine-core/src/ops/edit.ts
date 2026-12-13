@@ -1,5 +1,6 @@
 import { parseRanges, rangeIndexes, tileCentres } from '@panna/tool-sdk';
 import {
+  BlendMode,
   concatTransformationMatrix,
   degrees,
   PDFArray,
@@ -21,6 +22,7 @@ import {
   StandardFonts,
 } from 'pdf-lib';
 import { bytesOf, output } from '../io.ts';
+import { notoFont, scriptRuns } from './fonts.ts';
 import { gridPoint, hexColor, load, type Progress, placer, save } from './util.ts';
 
 const FONTS = {
@@ -167,6 +169,8 @@ export type StampItem =
       stroke?: string;
       strokeWidth?: number;
       opacity?: number;
+      /** 'multiply' darkens like a highlighter pen instead of covering */
+      blend?: 'multiply';
     }
   | {
       kind: 'ellipse';
@@ -203,16 +207,33 @@ export async function stamp(id: string, items: StampItem[], progress?: Progress)
       page.drawImage(img, { ...a, width: it.w * pl.width, height: it.h * pl.height, rotate, opacity: it.opacity ?? 1 });
     } else if (it.kind === 'text') {
       const key = it.font ?? 'helvetica';
-      let f = fonts.get(key);
-      if (!f) {
-        f = await font(doc, key, it.text);
-        fonts.set(key, f);
+      let latin = fonts.get(key);
+      if (!latin) {
+        latin = await doc.embedFont(FONTS[key]);
+        fonts.set(key, latin);
       }
-      const ascent = f.heightAtSize(it.size, { descender: false });
-      it.text.split('\n').forEach((line, li) => {
-        const a = pl.map(it.x * pl.width, (1 - it.y) * pl.height - ascent - li * it.size * 1.2);
-        page.drawText(line, { ...a, size: it.size, font: f as PDFFont, color: hexColor(it.color), rotate, opacity: it.opacity ?? 1 });
-      });
+      const ascent = latin.heightAtSize(it.size, { descender: false });
+      for (const [li, line] of it.text.split('\n').entries()) {
+        let vx = it.x * pl.width;
+        const vy = (1 - it.y) * pl.height - ascent - li * it.size * 1.2;
+        for (const run of scriptRuns(line)) {
+          const f = run.script === 'latin' ? latin : await notoFont(doc, run.script);
+          try {
+            f.encodeText(run.text);
+          } catch {
+            throw new Error('that text has characters panna can’t write yet: latin, gujarati and hindi work');
+          }
+          page.drawText(run.text, {
+            ...pl.map(vx, vy),
+            size: it.size,
+            font: f,
+            color: hexColor(it.color),
+            rotate,
+            opacity: it.opacity ?? 1,
+          });
+          vx += f.widthOfTextAtSize(run.text, it.size);
+        }
+      }
     } else if (it.kind === 'rect' || it.kind === 'ellipse') {
       const w = it.w * pl.width;
       const h = it.h * pl.height;
@@ -224,7 +245,7 @@ export async function stamp(id: string, items: StampItem[], progress?: Progress)
       };
       if (it.kind === 'rect') {
         const a = pl.map(it.x * pl.width, (1 - it.y - it.h) * pl.height);
-        page.drawRectangle({ ...a, width: w, height: h, rotate, ...style });
+        page.drawRectangle({ ...a, width: w, height: h, rotate, ...style, ...(it.blend ? { blendMode: BlendMode.Multiply } : {}) });
       } else {
         const c = pl.map((it.x + it.w / 2) * pl.width, (1 - it.y - it.h / 2) * pl.height);
         const sideways = pl.rotation % 180 !== 0;

@@ -103,3 +103,21 @@ test('scan: a photo of a page on a desk becomes a straight, searchable pdf page'
   const [text] = await pdfText(bytes);
   expect(text?.replace(/\s+/g, ' ')).toContain('Invoice number 4471'); // word by word layer: spacing is the viewer's
 });
+
+test('edit: english, gujarati and ₹ text, shapes, highlight and whiteout @mobile', async ({ page }, info) => {
+  await openTool(page, 'edit', ['simple.pdf']);
+  await page.getByRole('button', { name: '+ text' }).click();
+  await page.getByLabel('text', { exact: true }).fill('hello નમસ્તે ₹12');
+  for (const k of ['highlight', 'whiteout', 'box', 'circle', 'line']) await page.getByRole('button', { name: `+ ${k}` }).click();
+  await expect(page.getByText(/6 things on 1 page/)).toBeVisible();
+  await processAndWait(page);
+  const { bytes } = await downloadResult(page);
+  const [text] = await pdfText(bytes);
+  expect(text).toContain('hello');
+  expect(text).toContain('નમસ્તે');
+  if (spawnSync('pdffonts', ['-v']).error === undefined) {
+    const path = info.outputPath('edited.pdf');
+    writeFileSync(path, bytes);
+    expect(spawnSync('pdffonts', [path], { encoding: 'utf8' }).stdout).toMatch(/NotoSansGujarati/);
+  }
+});

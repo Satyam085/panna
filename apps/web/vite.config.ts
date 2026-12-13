@@ -29,7 +29,7 @@ export default defineConfig({
       injectRegister: false,
       manifest: false, // public/manifest.webmanifest is the source of truth
       injectManifest: {
-        globPatterns: ['**/*.{js,css,html,woff2,svg,png,ico,webmanifest}'],
+        globPatterns: ['**/*.{js,css,html,woff,woff2,svg,png,ico,webmanifest}'],
         globIgnores: ['engines/**', 'sw.js'],
         maximumFileSizeToCacheInBytes: 16 * 1024 * 1024,
       },
