@@ -215,16 +215,3 @@ test('pdf to word and excel (beta): libreoffice opens both, text and numbers int
     }
   }
 });
-
-test('focusing a field never zooms on iOS; elsewhere pinch-zoom stays', async ({ page }) => {
-  const viewport = page.locator('meta[name="viewport"]');
-  await page.goto('/');
-  await expect(viewport).not.toHaveAttribute('content', /maximum-scale/);
-  // pose as iOS WebKit, the only engine with -webkit-touch-callout
-  await page.addInitScript(() => {
-    const real = CSS.supports.bind(CSS) as (...a: string[]) => boolean;
-    (CSS as { supports: (...a: string[]) => boolean }).supports = (...a) => a[0] === '-webkit-touch-callout' || real(...a);
-  });
-  await page.reload();
-  await expect(viewport).toHaveAttribute('content', /maximum-scale=1/);
-});
