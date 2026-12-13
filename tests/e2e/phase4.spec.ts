@@ -134,3 +134,24 @@ test('a pdf shared from another app opens in panna @mobile', async ({ page }) =>
   await expect(page.getByRole('button', { name: 'process' })).toBeEnabled();
   expect(await page.evaluate(async () => (await caches.open('panna-share')).keys().then((k) => k.length))).toBe(0);
 });
+
+test('palette: forgiving search, workflows, recent tools first @mobile', async ({ page }) => {
+  await page.goto('/rotate');
+  await expect(page.getByRole('heading', { name: 'rotate', level: 1 })).toBeVisible();
+  await page.goto('/');
+  await page.keyboard.press('Control+k');
+  const search = page.getByRole('combobox', { name: 'search tools and actions' });
+  await expect(search).toBeFocused();
+  await expect(page.getByRole('option').first()).toContainText('rotate'); // opened last
+  await search.fill('cmprs');
+  await expect(page.getByRole('option').first()).toContainText('compress');
+  await search.fill('booklet');
+  await expect(page.getByRole('option').nth(0)).toContainText('n-up & booklet');
+  await expect(page.getByRole('option', { name: /print booklet/ })).toBeVisible();
+  await search.fill('send saf');
+  await search.press('Enter');
+  await expect(page).toHaveURL(/\/workflows\/preset-send-safely$/);
+  await page.keyboard.press('Control+k');
+  await search.fill('qqqzz');
+  await expect(page.getByRole('status').filter({ hasText: 'nothing matches' })).toBeVisible();
+});

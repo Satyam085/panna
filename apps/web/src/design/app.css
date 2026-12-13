@@ -1945,3 +1945,8 @@ h1[tabindex="-1"]:focus {
 .pn-flowlink:hover {
   text-decoration: underline;
 }
+.pn-palette-empty {
+  padding: 10px 15px;
+  color: var(--np-text-3);
+  font: 500 14px / 21px var(--np-font-sans);
+}

@@ -112,3 +112,4 @@ export const safeFileName = (name: string) =>
     .slice(0, 200) || 'file';
 
 export const isPdf = (f: Pick<FileRef, 'type' | 'name'>) => f.type === 'application/pdf' || /\.pdf$/i.test(f.name);
+export * from './search.ts';

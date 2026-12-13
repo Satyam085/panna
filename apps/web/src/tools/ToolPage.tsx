@@ -11,7 +11,7 @@ import { engines } from '../engines/registry.ts';
 import { kv } from '../workspace/db.ts';
 import { downloadRef } from '../workspace/download.ts';
 import { addFiles, addOutputs, useWorkspace } from '../workspace/store.ts';
-import { CATEGORY_LABEL, TOOLS } from './registry.ts';
+import { CATEGORY_LABEL, rememberTool, TOOLS } from './registry.ts';
 import { SaveWorkflow } from './save-workflow.tsx';
 
 type Run =
@@ -61,6 +61,8 @@ export function ToolPage({ tool, initial }: { tool: Tool<unknown>; initial: stri
         setOpts({ ...(tool.defaultOptions as object), ...saved, ...volatile(tool.defaultOptions) });
     });
   }, [tool]);
+
+  useEffect(() => rememberTool(tool.id), [tool.id]);
 
   // files dropped anywhere while this page is open get selected
   useEffect(() => {

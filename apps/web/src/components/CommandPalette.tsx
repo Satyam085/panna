@@ -1,7 +1,10 @@
 // Ctrl+K: jump to any tool or action. Modal <dialog> + combobox/listbox pattern.
+import { matchScore } from '@panna/tool-sdk';
 import { useNavigate } from '@tanstack/react-router';
 import { useEffect, useId, useMemo, useRef, useState } from 'react';
-import { CATEGORY_LABEL, TOOLS } from '../tools/registry.ts';
+import { CATEGORY_LABEL, recentTools, TOOLS, toolById } from '../tools/registry.ts';
+import { PRESETS } from '../workflows/presets.ts';
+import { db, type Workflow } from '../workspace/db.ts';
 import { pickAndAdd } from '../workspace/intake.ts';
 import { Icon } from './ui.tsx';
 
@@ -9,6 +12,8 @@ interface Item {
   id: string;
   label: string;
   hint: string;
+  /** searched too, never shown */
+  keywords?: string;
   cat?: string;
   run(): void;
 }
@@ -17,6 +22,7 @@ export function CommandPalette() {
   const [open, setOpen] = useState(false);
   const [q, setQ] = useState('');
   const [active, setActive] = useState(0);
+  const [flows, setFlows] = useState<Workflow[]>([]);
   const ref = useRef<HTMLDialogElement>(null);
   const listId = useId();
   const navigate = useNavigate();
@@ -48,6 +54,7 @@ export function CommandPalette() {
       setQ('');
       setActive(0);
       d.showModal();
+      db.then((x) => x.getAll('workflows')).then((w) => setFlows([...w.sort((a, b) => b.createdAt - a.createdAt), ...PRESETS]));
     }
     if (!open && d.open) d.close();
   }, [open]);
@@ -57,14 +64,18 @@ export function CommandPalette() {
       setOpen(false);
       navigate({ to });
     };
+    const recent = recentTools();
+    const tools = TOOLS.map((t) => ({
+      id: t.id,
+      label: t.name,
+      hint: `${recent.includes(t.id) ? 'recent · ' : ''}${CATEGORY_LABEL[t.category]} · ${t.blurb}`,
+      keywords: `${t.id} ${t.keywords?.join(' ') ?? ''} ${t.blurb}`,
+      cat: t.category,
+      run: go(`/${t.id}`),
+    }));
     const all: Item[] = [
-      ...TOOLS.map((t) => ({
-        id: t.id,
-        label: t.name,
-        hint: `${CATEGORY_LABEL[t.category]} · ${t.blurb}`,
-        cat: t.category,
-        run: go(`/${t.id}`),
-      })),
+      ...recent.flatMap((id) => tools.filter((t) => t.id === id)),
+      ...tools.filter((t) => !recent.includes(t.id)),
       {
         id: 'open',
         label: 'open files',
@@ -77,11 +88,27 @@ export function CommandPalette() {
       { id: 'workspace', label: 'workspace', hint: 'all your files', run: go('/workspace') },
       { id: 'workflows', label: 'workflows', hint: 'saved pipelines', run: go('/workflows') },
       { id: 'settings', label: 'settings', hint: 'offline packs, storage, licenses', run: go('/settings') },
+      ...flows.map((w) => ({
+        id: `flow-${w.id}`,
+        label: w.name,
+        hint: `workflow · ${w.steps.map((s) => toolById(s.toolId)?.name ?? s.toolId).join(' → ')}`,
+        keywords: 'workflow batch run',
+        run: go(`/workflows/${w.id}`),
+      })),
     ];
-    const needle = q.trim().toLowerCase();
-    if (!needle) return all;
-    return all.filter((i) => `${i.label} ${i.hint} ${i.id}`.toLowerCase().includes(needle));
-  }, [q, navigate]);
+    if (!q.trim()) return all;
+    return all
+      .map((it, i) => ({ it, s: matchScore(q, it.label, `${it.keywords ?? ''} ${it.hint}`), i }))
+      .filter((x) => x.s > 0)
+      .sort((a, b) => b.s - a.s || a.i - b.i)
+      .map((x) => x.it);
+  }, [q, navigate, flows]);
+
+  // keep the highlighted row in view while arrowing through a long list
+  useEffect(() => {
+    const id = items[active]?.id;
+    if (id) document.getElementById(`${listId}-${id}`)?.scrollIntoView({ block: 'nearest' });
+  }, [active, items, listId]);
 
   const pick = (i: number) => items[i]?.run();
 
@@ -102,15 +129,17 @@ export function CommandPalette() {
           aria-controls={listId}
           aria-activedescendant={items[active] ? `${listId}-${items[active].id}` : undefined}
           aria-label="search tools and actions"
-          placeholder="search tools…"
+          placeholder="search tools, workflows…"
           value={q}
           onChange={(e) => {
             setQ(e.target.value);
             setActive(0);
           }}
           onKeyDown={(e) => {
-            if (e.key === 'ArrowDown') setActive((a) => Math.min(items.length - 1, a + 1));
-            else if (e.key === 'ArrowUp') setActive((a) => Math.max(0, a - 1));
+            if (e.key === 'ArrowDown') setActive((a) => (a + 1) % Math.max(1, items.length));
+            else if (e.key === 'ArrowUp') setActive((a) => (a - 1 + items.length) % Math.max(1, items.length));
+            else if (e.key === 'PageDown') setActive((a) => Math.min(items.length - 1, a + 8));
+            else if (e.key === 'PageUp') setActive((a) => Math.max(0, a - 8));
             else if (e.key === 'Enter') pick(active);
             else return;
             e.preventDefault();
@@ -137,7 +166,11 @@ export function CommandPalette() {
             </span>
           </div>
         ))}
-        {!items.length && <li aria-disabled="true">nothing matches “{q}”</li>}
+        {!items.length && (
+          <p className="pn-palette-empty" role="status">
+            nothing matches “{q}”
+          </p>
+        )}
       </div>
     </dialog>
   );

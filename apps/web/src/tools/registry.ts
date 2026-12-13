@@ -101,3 +101,15 @@ export const TOOLS: ToolEntry[] = [
 ];
 
 export const toolById = (id: string) => TOOLS.find((x) => x.id === id);
+
+const RECENT = 'panna:recent-tools';
+/** Tool ids, most recently opened first (for the palette). */
+export const recentTools = (): string[] => {
+  try {
+    return JSON.parse(localStorage.getItem(RECENT) ?? '[]') as string[];
+  } catch {
+    return [];
+  }
+};
+export const rememberTool = (id: string) =>
+  localStorage.setItem(RECENT, JSON.stringify([id, ...recentTools().filter((x) => x !== id)].slice(0, 5)));
