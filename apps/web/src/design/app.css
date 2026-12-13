@@ -417,6 +417,27 @@ body[data-dragging="true"] .pn-dropveil {
   text-transform: uppercase;
   color: var(--np-warning-300);
 }
+/* A workspace row carries an "open in…" picker and three buttons, more than one phone-width
+   line holds: below 600px they drop under the name, and the picker takes what the buttons leave. */
+@media (max-width: 600px) {
+  .pn-file:has(> .pn-row > select) {
+    column-gap: 10px;
+    row-gap: 8px;
+  }
+  .pn-file:has(> .pn-row > select) > .pn-file-thumb {
+    grid-row: span 2;
+    align-self: start;
+  }
+  .pn-file > .pn-row:has(> select) {
+    grid-column: 3 / -1;
+    flex-wrap: nowrap;
+    gap: 5px;
+  }
+  .pn-file > .pn-row > select {
+    flex: 1 1 0;
+    min-width: 0;
+  }
+}
 
 /* ---------- page canvas ---------- */
 .pn-pages {
@@ -2031,5 +2052,16 @@ h1[tabindex="-1"]:focus {
   .pn-thumb,
   .pn-sortable > li {
     transition: none;
+  }
+}
+
+/* iOS Safari zooms the whole page into a form field set under 16px when it gets focus, and
+   leaves it zoomed. Touch screens get 16px fields; mouse-only screens keep the NeoPOP sizes. */
+@media (any-pointer: coarse) {
+  :is(.np-search input, .np-select, .pn-select, textarea.np-input) {
+    font-size: 1rem;
+  }
+  :is(.np-search input, .np-select, .pn-select) {
+    line-height: 20px;
   }
 }
