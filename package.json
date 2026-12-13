@@ -16,7 +16,7 @@
     "lint": "biome check",
     "format": "biome check --write",
     "typecheck": "tsc --noEmit -p . && tsc --noEmit -p apps/web && tsc --noEmit -p apps/web/tsconfig.sw.json",
-    "deploy": "pnpm dlx wrangler pages deploy apps/web/dist --project-name panna",
+    "deploy": "pnpm build && pnpm dlx wrangler@4 pages deploy apps/web/dist --project-name panna",
     "icons": "node tools/make-icons.ts"
   },
   "devDependencies": {

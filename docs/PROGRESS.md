@@ -46,13 +46,14 @@ If the AGPL engine can't run (no pack and no network), redact flattens the affec
 
 **Reordering feels physical** (organize grid, merge and images→pdf lists). The dragged page follows the pointer. Hovering another page moves it into that slot, the others slide aside, and the page numbers update. On release it glides into the gap; Escape puts it back. Keyboard moves, undo, delete and duplicate slide too, and focus stays on the moved item. It uses the Web Animations API (FLIP in `components/flip.ts`, no GSAP) and is off under reduced motion. E2e: `tests/e2e/reorder.spec.ts`.
 
+**Deployed** to Cloudflare Pages: https://panna-bxs.pages.dev (classic Pages project `panna`, production branch `master`). To redeploy, run `pnpm run deploy`. That's `run deploy`, because plain `pnpm deploy` is pnpm's own command. It builds and then uploads `apps/web/dist`; from any other branch the upload becomes a preview. Production was checked in a browser: cross-origin isolated, the service worker takes over, "make everything offline" finished every pack (about 20 MB, hash-verified) in 21 s, and `/merge` reloads offline with no console errors. Source: https://github.com/Satyam085/panna (public; the About page links to it).
+
 ## next
 1. Rest of the AGPL pack: PDF/A, grayscale, and a "maximum" compress through MuPDF. Text-search redaction would also fit here.
-2. Before deploying: put the public source URL on the About page. The AGPL needs a source offer for `packages/engine-agpl` and MuPDF.
-3. Try scan on a real Android Chrome and iOS Safari device (plan's phase 3 check). Only emulation has run so far.
-4. Deploy to Cloudflare Pages (`pnpm deploy`). This needs the owner's Cloudflare account.
+2. Try scan on a real Android Chrome and iOS Safari device (plan's phase 3 check). Only emulation has run so far.
 
 ## known issues / deviations
+- Some networks block certain Cloudflare IPs. On the one used for the deploy, `panna-bxs.pages.dev` (and some other `*.pages.dev` sites) reset the connection, while the same site loads through another Cloudflare IP. It works elsewhere. On a blocked network, a custom domain or Cloudflare WARP gets around it.
 - Dark only. The plan left room for a light theme later. It was built, then removed by request (2026-12-13). NeoPOP's light bottom sheets still use the light tokens in `neopop.css`.
 - Text from edit and sign can be Latin, Gujarati or Hindi. Watermark, page numbers and bates still use only the standard fonts (Latin).
 - scan uses a small built-in page detector (Otsu threshold, largest bright region, x±y corners) and a perspective warp, not jscanify + OpenCV.js. That saves a 10 MB pack. It needs the paper to be lighter than what it lies on; otherwise you fix the corners by hand.
