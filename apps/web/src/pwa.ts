@@ -96,8 +96,16 @@ export async function startFullInstall() {
   try {
     await installAll();
   } catch (e) {
-    if ((e as Error).name !== 'AbortError')
+    if ((e as Error).name === 'AbortError') return; // paused on purpose
+    console.warn('offline install stopped:', e);
+    if (!navigator.onLine)
       toast.show({ kind: 'warning', title: 'offline install paused', body: 'it picks up where it left off when you reconnect.' });
+    else
+      toast.show({
+        kind: 'error',
+        title: 'offline install stopped',
+        body: `${(e as Error).message}. press it again to retry: what's done is kept.`,
+      });
   }
 }
 

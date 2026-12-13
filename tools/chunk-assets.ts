@@ -71,7 +71,11 @@ export const PACKS: PackSpec[] = [
 const sha = (b: Buffer) => createHash('sha256').update(b).digest('hex');
 export const hashedName = (name: string, hash: string) => {
   const ext = extname(name);
-  return `${basename(name, ext)}.${hash.slice(0, 8)}${ext}`;
+  // A URL ending in .gz/.br gets `Content-Encoding` from some servers (vite dev, Apache's AddEncoding):
+  // the browser then unpacks it, the sha256 check fails and the install stops. Ship those bytes as
+  // opaque .bin; the engine finds them by their logical name and unpacks them itself.
+  const out = ext === '.gz' || ext === '.br' ? '.bin' : ext;
+  return `${basename(name, ext)}.${hash.slice(0, 8)}${out}`;
 };
 
 /** Split a buffer into ≤ size parts. */

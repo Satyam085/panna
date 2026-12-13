@@ -26,6 +26,8 @@ test('parseHeaders: later rules override, "!" detaches', () => {
 
 test('content-addressed names and chunking', () => {
   expect(hashedName('tesseract-core.wasm', 'abcdef0123456789')).toBe('tesseract-core.abcdef01.wasm');
+  // never served as .gz: servers would add Content-Encoding and the browser would unpack it
+  expect(hashedName('eng.traineddata.gz', 'abcdef0123456789')).toBe('eng.traineddata.abcdef01.bin');
   const parts = splitParts(Buffer.alloc(45), 20);
   expect(parts.map((p) => p.length)).toEqual([20, 20, 5]);
   expect(splitParts(Buffer.alloc(0), 20)).toHaveLength(1);
