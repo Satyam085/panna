@@ -49,4 +49,6 @@ Every dependency, with its licence and the reason it is here. Core stays MIT/Apa
 ## planned but not used
 - **qpdf**: pdf-lib covers protect, unlock, repair and lossless compress.
 - **jscanify + OpenCV.js**: a 10 MB pack for page detection. A ~100-line detector in `tool-sdk/scan.ts` does the same corner pick on a brightness region instead.
+- **docx, SheetJS CE**: pdf to word and excel write minimal OOXML by hand and zip it with fflate, which the core worker already has. (SheetJS also stopped publishing new versions to npm.)
+- **LibreOffice WASM** for office → pdf: too big to self-host for one tool today; see `docs/office-to-pdf.md`.
 - **tesseract.js** (the wrapper): it fetches its core and languages from a CDN by default. panna drives `tesseract.js-core` directly.

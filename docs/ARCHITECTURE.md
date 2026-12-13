@@ -68,7 +68,14 @@ tests/                    corpus generator, unit (Vitest), e2e (Playwright)
 - **ocr**: the core worker renders each page (300 dpi, long side capped at 4200 px) and hands the pixels to an OCR worker without copying. Several OCR workers read pages in parallel; each loads the WASM and languages once. Tesseract's PDF renderer makes a text-only page for each scan. Core lays it invisibly over the original page as a form XObject, the same "sandwich" OCRmyPDF makes. Deskew turns the page content by Tesseract's measured skew, with the text layer drawn upright on top.
 - **compare**: pdf.js text items become words with boxes. A Myers diff (`tool-sdk/diff.ts`, capped at 3000 edits) gives the changes. Pixel diffs render both pages at one width in the worker and come back as a pink overlay PNG.
 - **scan**: page detection runs on the main thread on a 192 px copy of each video frame, about 8 times a second, in a few ms. Capture, perspective warp and filters run in the core worker. Magic colour divides out a paper-only local mean, so the sheet turns evenly white without halos around the text.
+- **pdf → word / excel** (`engine-core/src/office.ts`): pdf.js text items on one baseline form a line; a gap wider than about one character height starts a new cell. Word output joins lines into paragraphs unless the previous line stopped short or the next is indented, bigger or further down; rows with several cells keep them on tab stops. Excel output finds columns by merging the sideways spans of cells in multi-cell rows.
 - **text in Indian scripts**: text is split into runs by script. Latin runs use the standard PDF fonts. Gujarati and Devanagari runs embed a Noto subset shaped by fontkit's Indic shaper, loaded only when such text appears.
+
+## workflows
+
+A workflow is `{name, steps: {toolId, options}[], naming}` in IndexedDB. The runner (`apps/web/src/workflows/run.ts`) makes one job per file, or one job for all files when merge is the first step, and runs `POOL_MAX` jobs at a time. Each job calls the same `tool.run` a tool page does, step by step, and deletes the files made between steps from OPFS. Only final outputs reach the workspace, renamed by the template.
+
+Passwords are typed in for each run and never stored. Picks that fit one file only (selected pages, form values) are dropped when a workflow is saved; tools that need them work them out per file, as remove blank pages does by measuring ink itself.
 
 ## the AGPL pack
 
@@ -79,5 +86,5 @@ tests/                    corpus generator, unit (Vitest), e2e (Playwright)
 - **One dynamic route** `/$toolId` instead of a file per tool: tools are still code-split through `registry.ts`'s lazy `load()`.
 - **Global `pn-` classes** in `app.css` instead of CSS Modules: the NeoPOP foundation is global anyway, and the whole file is 40 KB raw.
 - **Custom service worker** instead of Workbox runtime routes: the engine verify/install protocol needed full control. vite-plugin-pwa still injects the precache list.
-- **Fonts** are woff2-only `@font-face` rules pointing into `@fontsource` packages, so no `.woff` duplicates are precached.
+- **Fonts** for the UI are woff2-only `@font-face` rules pointing into `@fontsource` packages. The only `.woff` files precached are the two Noto subsets the edit tool embeds, because fontkit renders blank glyphs when it subsets WOFF2.
 - **Rule 6** as above.

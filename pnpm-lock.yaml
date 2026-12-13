@@ -340,12 +340,6 @@ importers:
         specifier: 6.1.2
         version: 6.1.2
 
-  packages/engine-office: {}
-
-  packages/engine-qpdf: {}
-
-  packages/engine-scan: {}
-
   packages/tool-sdk:
     devDependencies:
       '@types/react':
