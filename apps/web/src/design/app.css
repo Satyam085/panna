@@ -2054,14 +2054,3 @@ h1[tabindex="-1"]:focus {
     transition: none;
   }
 }
-
-/* iOS Safari zooms the whole page into a form field set under 16px when it gets focus, and
-   leaves it zoomed. Touch screens get 16px fields; mouse-only screens keep the NeoPOP sizes. */
-@media (any-pointer: coarse) {
-  :is(.np-search input, .np-select, .pn-select, textarea.np-input) {
-    font-size: 1rem;
-  }
-  :is(.np-search input, .np-select, .pn-select) {
-    line-height: 20px;
-  }
-}
