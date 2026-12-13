@@ -29,6 +29,6 @@ export default defineConfig({
       testIgnore: ISOLATED,
     },
     // timing budgets and the server request log need the machine to themselves: run with --workers=1
-    { name: 'isolated', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 } }, testMatch: ISOLATED },
+    { name: 'isolated', use: { ...devices['Desktop Chrome'], viewport: { width: 1280, height: 900 }, trace: 'off' }, testMatch: ISOLATED },
   ],
 });
