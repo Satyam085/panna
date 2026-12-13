@@ -178,9 +178,20 @@ img {
   background: var(--np-red);
 }
 @media (max-width: 480px) {
-  .pn-logo small,
-  .pn-badge-text {
+  .pn-top {
+    gap: 5px; /* 15px gaps leave no room for the badge next to the logo and four buttons at 360px */
+  }
+  .pn-logo small {
     display: none;
+  }
+  .pn-badge-text {
+    /* phones show the dot (and the %), screen readers still hear the words */
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    overflow: hidden;
+    clip-path: inset(50%);
+    white-space: nowrap;
   }
 }
 
@@ -1096,7 +1107,7 @@ dialog.pn-palette[open] {
   border-collapse: collapse;
   font-size: 13px;
 }
-.pn-table th {
+.pn-table thead th {
   text-align: left;
   font: 700 10px / 13px var(--np-font-sans);
   letter-spacing: 2px;
@@ -1105,16 +1116,58 @@ dialog.pn-palette[open] {
   padding: 8px 10px 8px 0;
   border-bottom: 1px solid var(--np-hairline);
 }
-.pn-table td {
+.pn-table :is(td, tbody th) {
   padding: 10px 10px 10px 0;
   border-bottom: 1px solid var(--np-hairline);
   vertical-align: top;
+}
+.pn-table tbody th {
+  text-align: left;
+  font-weight: inherit;
 }
 .pn-table td.mono {
   white-space: nowrap;
 }
 .pn-scroll-x {
   overflow-x: auto;
+}
+/* A table that becomes one block per row when its container is narrow. The header row is
+   hidden then, so each cell names its column through data-label. */
+.pn-stack {
+  container-type: inline-size;
+}
+@container (width < 600px) {
+  .pn-stack :is(table, tbody, tr, th, td) {
+    display: block;
+  }
+  .pn-stack thead {
+    display: none;
+  }
+  .pn-stack tr {
+    padding: 15px 0;
+    border-bottom: 1px solid var(--np-hairline);
+  }
+  .pn-stack .pn-table :is(td, tbody th) {
+    padding: 0;
+    border: 0;
+    white-space: normal;
+  }
+  .pn-stack tbody th {
+    font-weight: 700;
+    color: var(--np-text-1);
+  }
+  .pn-stack td {
+    margin-top: 10px;
+  }
+  .pn-stack td[data-label]::before {
+    content: attr(data-label);
+    display: block;
+    margin-bottom: 5px;
+    font: 700 8px / 10px var(--np-font-sans);
+    letter-spacing: 1px;
+    text-transform: uppercase;
+    color: var(--np-text-3);
+  }
 }
 .pn-preview {
   position: relative;

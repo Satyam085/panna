@@ -56,9 +56,8 @@ function OfflineBadge() {
   if (running || paused || standalone)
     return (
       <Link to="/settings" className="pn-badge" data-state="busy" role="status">
-        <span>
-          {paused ? 'paused' : 'installing…'} <span className="mono">{pct}%</span>
-        </span>
+        <span className="pn-badge-text">{paused ? 'paused' : 'installing…'}</span>
+        <span className="mono">{pct}%</span>
       </Link>
     );
   if (!online)

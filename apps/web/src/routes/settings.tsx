@@ -52,38 +52,43 @@ function Settings() {
             ? 'the installed app keeps every pack on this device.'
             : 'in a browser tab, packs download the first time a tool needs them. install panna to get them all at once.'}
         </p>
-        <table className="pn-table">
-          <caption className="vh">offline packs</caption>
-          <thead>
-            <tr>
-              <th scope="col">pack</th>
-              <th scope="col">version · size · license</th>
-              <th scope="col">status</th>
-            </tr>
-          </thead>
-          <tbody>
-            {Object.values(manifest.packs).map((p) => {
-              const s = packs[p.id];
-              return (
-                <tr key={p.id}>
-                  <td>{p.label}</td>
-                  <td className="mono">
-                    {p.version} · {formatBytes(packBytes(p))} · {p.license}
-                  </td>
-                  <td style={{ minWidth: 140 }}>
-                    {s && s.total > 0 && s.done >= s.total ? (
-                      <Tag kind="success">ready</Tag>
-                    ) : s && s.done > 0 ? (
-                      <ProgressBar value={s.total ? s.done / s.total : null} detail={`${formatBytes(s.done)} / ${formatBytes(s.total)}`} />
-                    ) : (
-                      <Tag kind="info">on demand</Tag>
-                    )}
-                  </td>
-                </tr>
-              );
-            })}
-          </tbody>
-        </table>
+        <div className="pn-stack">
+          <table className="pn-table">
+            <caption className="vh">offline packs</caption>
+            <thead>
+              <tr>
+                <th scope="col">pack</th>
+                <th scope="col">version · size · license</th>
+                <th scope="col">status</th>
+              </tr>
+            </thead>
+            <tbody>
+              {Object.values(manifest.packs).map((p) => {
+                const s = packs[p.id];
+                return (
+                  <tr key={p.id}>
+                    <th scope="row">{p.label}</th>
+                    <td className="mono" data-label="version · size · license">
+                      {p.version} · {formatBytes(packBytes(p))} · {p.license}
+                    </td>
+                    <td data-label="status" style={{ minWidth: 140 }}>
+                      {s && s.total > 0 && s.done >= s.total ? (
+                        <Tag kind="success">ready</Tag>
+                      ) : s && s.done > 0 ? (
+                        <ProgressBar
+                          value={s.total ? s.done / s.total : null}
+                          detail={`${formatBytes(s.done)} / ${formatBytes(s.total)}`}
+                        />
+                      ) : (
+                        <Tag kind="info">on demand</Tag>
+                      )}
+                    </td>
+                  </tr>
+                );
+              })}
+            </tbody>
+          </table>
+        </div>
       </section>
 
       <section className="pn-section" aria-labelledby="storage-h">
