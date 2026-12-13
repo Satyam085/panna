@@ -2,7 +2,7 @@
 // itself records which files are done; only missing ones are fetched again).
 import { packBytes, packUrls } from '@panna/tool-sdk';
 import { create } from 'zustand';
-import { cacheEngineUrl, ENGINE_CACHE } from './cache.ts';
+import { cacheEngineUrl, ENGINE_CACHE, STALL_MS } from './cache.ts';
 import { manifest } from './manifest.ts';
 
 export interface PackState {
@@ -72,16 +72,32 @@ function cacheOne(url: string, onBytes: (n: number) => void, signal: AbortSignal
   if (!sw) return cacheEngineUrl(url, meta[0], onBytes, signal);
   return new Promise((resolve, reject) => {
     const ch = new MessageChannel();
-    ch.port1.onmessage = (e: MessageEvent<{ bytes?: number; done?: true; error?: string }>) => {
-      if (e.data.bytes) onBytes(e.data.bytes);
-      else if (e.data.done) resolve();
-      else reject(new Error(e.data.error ?? 'download failed'));
+    let timer: ReturnType<typeof setTimeout> | undefined;
+    const end = (err?: Error) => {
+      clearTimeout(timer);
+      if (err) ch.port1.postMessage('abort');
+      ch.port1.close();
+      if (err) reject(err);
+      else resolve();
     };
-    signal.addEventListener('abort', () => {
-      ch.port1.postMessage('abort');
-      reject(new DOMException('paused', 'AbortError'));
-    });
+    // A worker the browser stopped mid-file (phone asleep, worker killed) never answers again.
+    // It reports its own stalls within STALL_MS, so silence well past that means it's gone.
+    const quiet = () => {
+      clearTimeout(timer);
+      timer = setTimeout(() => end(new Error(`the service worker stopped answering (${url})`)), STALL_MS + 15_000);
+    };
+    ch.port1.onmessage = (e: MessageEvent<{ bytes?: number; done?: true; error?: string }>) => {
+      if (e.data.bytes) {
+        quiet();
+        onBytes(e.data.bytes);
+      } else if (e.data.done) end();
+      else end(new Error(e.data.error ?? 'download failed'));
+    };
+    const paused = () => end(new DOMException('paused', 'AbortError'));
+    if (signal.aborted) return paused();
+    signal.addEventListener('abort', paused);
     sw.postMessage({ type: 'cache-engine', url }, [ch.port2]);
+    quiet();
   });
 }
 
@@ -110,19 +126,25 @@ export async function installPacks(ids: string[], onProgress?: (done: number, to
   try {
     const worker = async () => {
       for (let url = queue.shift(); url; url = queue.shift()) {
-        let got = 0;
-        try {
-          await cacheOne(
-            url,
-            (n) => {
-              got += n;
-              bump(url as string, n);
-            },
-            ctl.signal,
-          );
-        } catch (e) {
-          bump(url, -got);
-          throw e;
+        // ponytail: 3 tries with a short pause covers a reset connection or a restarted worker;
+        // a network that keeps failing still ends in the error toast
+        for (let attempt = 1; ; attempt++) {
+          let got = 0;
+          try {
+            await cacheOne(
+              url,
+              (n) => {
+                got += n;
+                bump(url as string, n);
+              },
+              ctl.signal,
+            );
+            break;
+          } catch (e) {
+            bump(url, -got);
+            if (ctl.signal.aborted || attempt === 3) throw e;
+            await new Promise((r) => setTimeout(r, attempt * 2000));
+          }
         }
       }
     };

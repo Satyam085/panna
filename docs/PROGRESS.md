@@ -48,6 +48,8 @@ If the AGPL engine can't run (no pack and no network), redact flattens the affec
 
 **Deployed** to Cloudflare Pages: https://panna-bxs.pages.dev (classic Pages project `panna`, production branch `master`). To redeploy, run `pnpm run deploy`. That's `run deploy`, because plain `pnpm deploy` is pnpm's own command. It builds and then uploads `apps/web/dist`; from any other branch the upload becomes a preview. Production was checked in a browser: cross-origin isolated, the service worker takes over, "make everything offline" finished every pack (about 20 MB, hash-verified) in 21 s, and `/merge` reloads offline with no console errors. Source: https://github.com/Satyam085/panna (public; the About page links to it).
 
+The first deploy found an install that froze. If a download goes silent or the browser stops the service worker mid-file, the old code waited forever, with the badge stuck at its last percentage and no error (reproduced by stopping the worker mid-install). Now a download that sends nothing for 20 s is cut off, the page gives up on a worker that's been silent for 35 s, and each file gets 3 tries before the error toast (`engines/cache.ts`, `engines/install.ts`, `tests/unit/engine-cache.test.ts`).
+
 ## next
 1. Rest of the AGPL pack: PDF/A, grayscale, and a "maximum" compress through MuPDF. Text-search redaction would also fit here.
 2. Try scan on a real Android Chrome and iOS Safari device (plan's phase 3 check). Only emulation has run so far.
